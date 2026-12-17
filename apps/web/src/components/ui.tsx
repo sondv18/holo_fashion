@@ -50,7 +50,7 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx('h-10 w-full rounded-md border border-slate-300 bg-white px-2 text-sm outline-none focus:border-brand-500', className)} {...rest}>
+    <select className={cx('h-10 rounded-md border border-slate-300 bg-white px-2 text-sm outline-none focus:border-brand-500', /(^|\s)(min-)?w-/.test(className ?? '') ? 'shrink-0' : 'w-full', className)} {...rest}>
       {children}
     </select>
   );

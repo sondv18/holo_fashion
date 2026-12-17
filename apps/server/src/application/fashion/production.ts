@@ -47,6 +47,15 @@ function planFromBom(ctx: AppContext, styleId: string, lines: { productId: strin
   return { materials, costs };
 }
 
+/** R&D phân bổ cho một lô: R&D × số lượng lô ÷ số lượng dự kiến của mẫu, không vượt phần chưa phân bổ
+ *  (số lượng dự kiến = 0 thì lô nhận hết phần còn lại). Khớp với cách tính giá vốn dự tính. */
+function rndShare(style: Row, batchQty: number): number {
+  const remaining = Math.max(0, (style.rnd_cost_minor as number) - (style.rnd_amortized_minor as number));
+  const planned = style.planned_qty as number;
+  if (planned <= 0) return remaining;
+  return Math.min(remaining, Math.round(((style.rnd_cost_minor as number) * batchQty) / planned));
+}
+
 export function createBatch(ctx: AppContext, actor: Actor, input: z.infer<typeof BatchCreateInput>): string {
   const now = ctx.now();
   return ctx.db.tx(() => {
@@ -69,7 +78,7 @@ export function createBatch(ctx: AppContext, actor: Actor, input: z.infer<typeof
       input.factoryId ?? null,
       input.dueDate ?? null,
       st.vatInCost ? st.inputVatBp : 0,
-      Math.max(0, style.rnd_cost_minor - style.rnd_amortized_minor),
+      rndShare(style, lines.reduce((a, l) => a + l.qty, 0)),
       input.note ?? null,
       actor.userId,
       now,
@@ -145,6 +154,8 @@ export function replanBatch(ctx: AppContext, actor: Actor, id: string): void {
     const plan = planFromBom(ctx, b.style_id, lines);
     writeMaterials(ctx, id, [...plan.materials].map(([materialId, plannedQtyMilli]) => ({ materialId, plannedQtyMilli })));
     writeCosts(ctx, id, [...plan.costs].map(([name, amountMinor]) => ({ name, amountMinor, vatApplies: true })));
+    const style = ctx.db.get<Row>('SELECT * FROM fs_styles WHERE id = ?', b.style_id)!;
+    ctx.db.run('UPDATE fs_batches SET rnd_alloc_minor = ?, updated_at = ? WHERE id = ?', rndShare(style, lines.reduce((a, l) => a + l.qty, 0)), ctx.now(), id);
     ctx.audit(actor, 'batch.replan', 'batch', id);
   });
 }
@@ -219,7 +230,10 @@ export function receiveBatch(ctx: AppContext, actor: Actor, id: string, input: z
     const extraMinor = costs.reduce((a, c) => a + (c.amount_minor as number), 0);
     const vatBase = materialMinor + costs.filter((c) => c.vat_applies).reduce((a, c) => a + (c.amount_minor as number), 0);
     const vatMinor = percentOf(vatBase, b.vat_bp);
-    const totalMinor = materialMinor + extraMinor + vatMinor + (b.rnd_alloc_minor as number);
+    // R&D không vượt phần chưa phân bổ lúc nhận (hai lô mở song song không cùng gánh trọn R&D)
+    const st = ctx.db.get<Row>('SELECT rnd_cost_minor, rnd_amortized_minor FROM fs_styles WHERE id = ?', b.style_id)!;
+    const rndMinor = Math.min(b.rnd_alloc_minor as number, Math.max(0, (st.rnd_cost_minor as number) - (st.rnd_amortized_minor as number)));
+    const totalMinor = materialMinor + extraMinor + vatMinor + rndMinor;
 
     // Phân bổ giá vốn cho từng mã, nhập kho thành phẩm
     const est = new Map(estimateStyle(ctx, b.style_id).map((e) => [e.colorwayId, e.totalMinor]));
@@ -271,10 +285,11 @@ export function receiveBatch(ctx: AppContext, actor: Actor, id: string, input: z
       now,
       id,
     );
-    ctx.db.run('UPDATE fs_styles SET rnd_amortized_minor = rnd_amortized_minor + ?, updated_at = ? WHERE id = ?', b.rnd_alloc_minor, now, b.style_id);
+    ctx.db.run('UPDATE fs_batches SET rnd_alloc_minor = ? WHERE id = ?', rndMinor, id);
+    ctx.db.run('UPDATE fs_styles SET rnd_amortized_minor = rnd_amortized_minor + ?, updated_at = ? WHERE id = ?', rndMinor, now, b.style_id);
     ctx.audit(actor, 'batch.receive', 'batch', id, { totalPassed, totalDefect, totalMinor, outCount });
     ctx.touchTxnTime(now);
-    return { totalMinor, materialMinor, extraMinor, vatMinor, rndMinor: b.rnd_alloc_minor as number, qtyPassed: totalPassed, qtyDefect: totalDefect, unitCostMinor: Math.round(totalMinor / totalPassed), qcOutCount: outCount };
+    return { totalMinor, materialMinor, extraMinor, vatMinor, rndMinor, qtyPassed: totalPassed, qtyDefect: totalDefect, unitCostMinor: Math.round(totalMinor / totalPassed), qcOutCount: outCount };
   });
 }
 

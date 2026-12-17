@@ -8,7 +8,7 @@ import { saveCategory } from './catalog.ts';
 import { confirmReceipt, saveReceipt } from './inventory.ts';
 import { saveCustomer, saveSupplier } from './partners.ts';
 import { listMaterials, saveBom, saveMaterial, savePom, saveStyle, setStyleStep, styleVariants } from './fashion/styles.ts';
-import { createBatch, receiveBatch } from './fashion/production.ts';
+import { createBatch, receiveBatch, setBatchStage } from './fashion/production.ts';
 import { saveDrop } from './fashion/drops.ts';
 import { changeStatus, createOrder } from './fashion/orders.ts';
 
@@ -135,6 +135,7 @@ export function seedSampleData(ctx: AppContext, adminId: string): void {
   const vs = styleVariants(ctx, tee);
   const qty: Record<string, number> = { S: 8, M: 12, L: 10 };
   const batch = createBatch(ctx, actor, { styleId: tee, dropId: drop, factoryId: factory, dueDate: null, note: 'Lô mẫu', lines: vs.map((v) => ({ productId: v.productId as string, qty: qty[v.size as string]! })) });
+  for (const st of ctx.db.all<{ seq: number }>('SELECT seq FROM fs_batch_stages WHERE batch_id = ?', batch)) setBatchStage(ctx, actor, batch, st.seq, { status: 'done' });
   receiveBatch(ctx, actor, batch, {
     lines: vs.map((v) => ({ productId: v.productId as string, passed: qty[v.size as string]! - (v.size === 'M' ? 1 : 0), defect: v.size === 'M' ? 1 : 0 })),
     qcNote: 'Lỗi đường may 2 cái size M',

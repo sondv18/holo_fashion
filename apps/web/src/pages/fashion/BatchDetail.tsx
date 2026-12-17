@@ -99,7 +99,7 @@ export default function BatchDetail() {
             {x.stages.map((s: any) => (
               <li key={s.seq} className="flex items-center gap-2">
                 <span className={cx('h-2.5 w-2.5 shrink-0 rounded-full', s.status === 'done' ? 'bg-green-600' : s.status === 'doing' ? 'bg-amber-400' : 'bg-slate-300')} />
-                <span className="flex-1 text-sm">
+                <span className="min-w-0 flex-1 text-sm">
                   {s.name}
                   {s.doneAt && <span className="block text-xs text-slate-500">{d(s.doneAt)}</span>}
                 </span>

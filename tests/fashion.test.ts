@@ -47,7 +47,7 @@ beforeAll(async () => {
       sizes: ['S', 'M', 'L'],
       retailPriceMinor: 350_000,
       rndCostMinor: 600_000,
-      plannedQty: 100,
+      plannedQty: 40,
       status: 'active',
       colorways: [
         { code: 'WHT', name: 'Trắng' },
@@ -122,7 +122,7 @@ describe('Mẫu, biến thể, định mức', () => {
   });
   it('BR-02 bỏ size thì mã kho size đó ngừng bán, thêm lại thì bán lại', async () => {
     const s = await c.ok<any>('GET', `/fashion/styles/${ids.style}`);
-    const body = { code: s.code, name: s.name, sizes: ['S', 'M'], retailPriceMinor: 350_000, rndCostMinor: 600_000, plannedQty: 100, status: 'active', colorways: s.colorways };
+    const body = { code: s.code, name: s.name, sizes: ['S', 'M'], retailPriceMinor: 350_000, rndCostMinor: 600_000, plannedQty: 40, status: 'active', colorways: s.colorways };
     await c.ok('PUT', `/fashion/styles/${ids.style}`, body);
     let v = (await c.ok<any>('GET', `/fashion/styles/${ids.style}`)).variants.find((x: any) => x.sku === 'TEE01-WHT-L');
     expect(v.active).toBe(false);
@@ -133,12 +133,12 @@ describe('Mẫu, biến thể, định mức', () => {
   it('BR-05 giá vốn dự toán theo định mức (đơn giá vật tư trống = giá vốn bình quân)', async () => {
     const s = await c.ok<any>('GET', `/fashion/styles/${ids.style}`);
     const e = s.estimate[0];
-    // vải 0,5m × 1,05 × 80.000 = 42.000; nhãn 1.000; công may 50.000; R&D 600.000/100 = 6.000; VAT 8% × 93.000 = 7.440
+    // vải 0,5m × 1,05 × 80.000 = 42.000; nhãn 1.000; công may 50.000; R&D 600.000/40 = 15.000; VAT 8% × 93.000 = 7.440
     expect(e.materialMinor).toBe(43_000);
     expect(e.costMinor).toBe(50_000);
-    expect(e.rndMinor).toBe(6_000);
+    expect(e.rndMinor).toBe(15_000);
     expect(e.vatMinor).toBe(7_440);
-    expect(e.totalMinor).toBe(106_440);
+    expect(e.totalMinor).toBe(115_440);
   });
   it('BR-03 bảng POM: điểm đo, dung sai, số đo từng size', async () => {
     const pom = await c.ok<any[]>('PUT', `/fashion/styles/${ids.style}/pom`, {
@@ -188,6 +188,7 @@ describe('Lô sản xuất', () => {
     expect(b.materials.find((m: any) => m.materialId === ids.fabric).plannedQtyMilli).toBe(21_000);
     expect(b.materials.find((m: any) => m.materialId === ids.label).plannedQtyMilli).toBe(40_000);
     expect(b.costs).toEqual([{ name: 'Công may CM', amountMinor: 2_000_000, vatApplies: true }]);
+    // R&D theo tỷ lệ: 600.000 × 40 cái ÷ 40 dự kiến (không vượt phần chưa phân bổ)
     expect(b.rndAllocMinor).toBe(600_000);
     expect(b.stages.length).toBeGreaterThanOrEqual(1);
     await c.ok('PUT', `/fashion/batches/${ids.batch}/stages/1`, { status: 'done' });
@@ -229,7 +230,25 @@ describe('Lô sản xuất', () => {
     expect(r.json().code).toBe('MATERIAL_SHORTAGE');
     expect(await materialQty(ids.fabric)).toBe(79_000);
     expect(await stockOf(ids.bL)).toBe(10);
+    // R&D đã phân bổ hết ở lô trước thì lô sau không nhận thêm
+    expect((await c.ok<any>('GET', `/fashion/batches/${b.id}`)).rndAllocMinor).toBe(0);
     await c.ok('POST', `/fashion/batches/${b.id}/cancel`);
+  });
+  it('BR-08 R&D chia theo tỷ lệ số lượng lô ÷ số lượng dự kiến, không vượt phần còn lại', async () => {
+    const st = await c.ok<any>('POST', '/fashion/styles', { code: 'RND01', name: 'Mẫu R&D demo', sizes: ['M'], retailPriceMinor: 300_000, rndCostMinor: 1_000_000, plannedQty: 100, colorways: [{ code: 'BLK', name: 'Đen' }] });
+    const s = await c.ok<any>('GET', `/fashion/styles/${st.id}`);
+    const pid = s.variants[0].productId;
+    const b1 = await c.ok<any>('POST', '/fashion/batches', { styleId: st.id, lines: [{ productId: pid, qty: 30 }] });
+    expect((await c.ok<any>('GET', `/fashion/batches/${b1.id}`)).rndAllocMinor).toBe(300_000);
+    const b2 = await c.ok<any>('POST', '/fashion/batches', { styleId: st.id, lines: [{ productId: pid, qty: 150 }] });
+    expect((await c.ok<any>('GET', `/fashion/batches/${b2.id}`)).rndAllocMinor).toBe(1_000_000);
+    // nhận lô 2 trước (gánh hết R&D) thì lô 1 nhận sau không còn R&D để tính
+    await c.ok('POST', `/fashion/batches/${b2.id}/replan`);
+    const r2 = await c.ok<any>('POST', `/fashion/batches/${b2.id}/receive`, { lines: [{ productId: pid, passed: 150, defect: 0 }] });
+    expect(r2.rndMinor).toBe(1_000_000);
+    const r1 = await c.ok<any>('POST', `/fashion/batches/${b1.id}/receive`, { lines: [{ productId: pid, passed: 30, defect: 0 }] });
+    expect(r1.rndMinor).toBe(0);
+    expect((await c.ok<any>('GET', `/fashion/styles/${st.id}`)).rndAmortizedMinor).toBe(1_000_000);
   });
 });
 
