@@ -39,7 +39,7 @@ export function LoginPage({ onLogin }: { onLogin: () => Promise<void> }) {
             <Shirt size={30} strokeWidth={2} />
           </div>
           <h1 className="text-2xl font-bold">HOLO Fashion</h1>
-          <p className="text-sm text-slate-500">{t('Đăng nhập để bắt đầu bán hàng')}</p>
+          <p className="text-sm text-slate-500">{t('Đăng nhập để bắt đầu làm việc')}</p>
         </div>
         <div className="space-y-4">
           <Field label={t('Tên đăng nhập')}>

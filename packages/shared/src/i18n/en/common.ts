@@ -79,7 +79,7 @@ const en: Record<string, string> = {
   'Mã PIN': 'PIN',
 
   // Đăng nhập
-  'Đăng nhập để bắt đầu bán hàng': 'Sign in to start selling',
+  'Đăng nhập để bắt đầu làm việc': 'Sign in to get started',
   'Tên đăng nhập': 'Username',
   'Mật khẩu': 'Password',
   'Đăng nhập': 'Sign in',
