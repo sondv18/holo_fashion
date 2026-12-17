@@ -529,10 +529,10 @@ describe('Nghiệm thu', () => {
     await env.close();
     env = await makeEnv({ sample: true });
     admin = await Client.login(env);
-    expect((await admin.ok<any>('GET', '/products?q=nuoc ngot')).items[0].name).toContain('Nước ngọt');
-    expect((await admin.ok<any>('GET', '/products?q=DEMO05')).items[0].sku).toBe('DEMO05');
-    expect((await admin.ok<any>('GET', '/products?q=2000000000091')).items[0].sku).toBe('DEMO05');
-    expect((await admin.ok<any>('GET', '/products?q=mi')).items.length).toBeGreaterThan(0);
+    expect((await admin.ok<any>('GET', '/products?q=ao thun')).items[0].name).toContain('Áo thun');
+    expect((await admin.ok<any>('GET', '/products?q=DEMOTEE-BLK-M')).items[0].sku).toBe('DEMOTEE-BLK-M');
+    expect((await admin.ok<any>('GET', '/products?q=DEMO-VAI01')).items[0].sku).toBe('DEMO-VAI01');
+    expect((await admin.ok<any>('GET', '/products?q=quan kaki')).items.length).toBeGreaterThan(0);
   });
 
   it('Báo cáo & xuất Excel', async () => {

@@ -19,7 +19,7 @@ Nguyên tắc: **mã nguồn mở công khai, nên an toàn không được dự
 - Phân quyền theo vai trò được kiểm tra ở máy chủ cho từng thao tác, không chỉ ẩn nút trên giao diện.
 - Kiểm tra Host và Origin của yêu cầu; tiêu đề Content-Security-Policy, X-Frame-Options chống chèn mã và nhúng trang.
 - Bản chạy trên máy tính chỉ mở cho máy khác trong mạng nội bộ khi người dùng bật; bản máy chủ chỉ nhận tên miền đã khai báo (`FS_PUBLIC_HOSTS`).
-- Mỗi cửa hàng chạy trên máy hoặc máy chủ riêng; không có máy chủ trung tâm giữ dữ liệu của mọi người dùng.
+- Mỗi thương hiệu / cửa hàng chạy trên máy hoặc máy chủ riêng; không có máy chủ trung tâm giữ dữ liệu của mọi người dùng.
 - Nhật ký thao tác ghi lại các thay đổi quan trọng.
 - Bản sao lưu có thể đặt mật khẩu: tệp sao lưu được mã hóa AES-256-GCM bằng khóa suy ra từ mật khẩu đó.
 - Mã PIN duyệt (giảm giá vượt hạn mức, hủy đơn) được lưu dạng băm như mật khẩu.

@@ -21,7 +21,7 @@ export default function About() {
       <Card title="HOLO Fashion">
         <div className="space-y-2 text-sm">
           <p>
-            {t('Phần mềm bán hàng dành cho cửa hàng bán lẻ nhỏ: tạp hóa, vật tư, điện nước, phụ tùng.')}{' '}
+            {t('Phần mềm quản lý cho thương hiệu thời trang nhỏ: mẫu thiết kế, định mức, vật tư, lô gia công, drop & định giá, đơn online và bán tại quầy.')}{' '}
             {server ? t('Bản này đang chạy trên máy chủ: truy cập qua Internet bằng trình duyệt, dữ liệu lưu trên máy chủ của cửa hàng.') : t('Bản này chạy trên máy tính Windows: dữ liệu lưu hoàn toàn trên máy của bạn, không cần Internet.')}
           </p>
           <p>

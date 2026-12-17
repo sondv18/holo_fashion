@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useState } from 'react';
+import { Shirt } from 'lucide-react';
 import { api, errMsg } from '../lib/api.ts';
 import { Alert, Button, Field, Input } from '../components/ui.tsx';
 import { LangSwitch } from '../components/LangSwitch.tsx';
@@ -34,7 +35,9 @@ export function LoginPage({ onLogin }: { onLogin: () => Promise<void> }) {
       </div>
       <form onSubmit={submit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-2xl font-bold text-white">H</div>
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white">
+            <Shirt size={30} strokeWidth={2} />
+          </div>
           <h1 className="text-2xl font-bold">HOLO Fashion</h1>
           <p className="text-sm text-slate-500">{t('Đăng nhập để bắt đầu bán hàng')}</p>
         </div>

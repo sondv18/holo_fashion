@@ -4,7 +4,7 @@
 FashionHoloAI.exe (C# launcher, khay hệ thống)
    │ chạy ẩn                       │ mở
    ▼                               ▼
-runtime\node.exe server\main.cjs   msedge --app=http://127.0.0.1:<port>/pos --kiosk-printing
+runtime\node.exe server\main.cjs   msedge --app=http://127.0.0.1:<port>/ --kiosk-printing
    │  Fastify 127.0.0.1 only  ◄────┘  (React SPA từ web\)
    ▼
 %LOCALAPPDATA%\FashionHoloAI\data\fashion.db (SQLite WAL) + backups\*.fsbak + logs\

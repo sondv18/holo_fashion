@@ -26,6 +26,12 @@ import {
   ChevronDown,
   Menu,
   X,
+  Shirt,
+  Factory,
+  Rocket,
+  Scissors,
+  ShoppingBag,
+  FileSpreadsheet,
 } from 'lucide-react';
 import type { Permission } from '@fashion/shared';
 import { api } from '../lib/api.ts';
@@ -46,39 +52,50 @@ interface NavItem {
 }
 /** Thanh điều hướng dưới đáy trên điện thoại: các màn chủ cửa hàng hay xem nhất. */
 const MOBILE_TABS: NavItem[] = [
-  { to: '/', label: 'Tổng quan', icon: <Home size={20} /> },
-  { to: '/sales', label: 'Đơn bán', icon: <Receipt size={20} /> },
+  { to: '/', label: 'Hôm nay', icon: <Home size={20} />, perm: 'fashion.read' },
+  { to: '/orders', label: 'Đơn online', icon: <ShoppingBag size={20} />, perm: 'orders.manage' },
   { to: '/inventory', label: 'Tồn kho', icon: <Boxes size={20} />, perm: 'inventory.read' },
-  { to: '/reports', label: 'Báo cáo', icon: <BarChart3 size={20} />, perm: 'reports.view' },
+  { to: '/styles', label: 'Mẫu', icon: <Shirt size={20} />, perm: 'fashion.read' },
 ];
 
 const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: 'Bán hàng',
     items: [
-      { to: '/pos', label: 'Bán hàng', icon: <ShoppingCart size={18} />, perm: 'sales.create' },
-      { to: '/', label: 'Tổng quan', icon: <Home size={18} /> },
-      { to: '/shifts', label: 'Ca làm việc', icon: <Clock size={18} /> },
-      { to: '/sales', label: 'Đơn đã bán', icon: <Receipt size={18} /> },
+      { to: '/', label: 'Hôm nay', icon: <Home size={18} /> },
+      { to: '/orders', label: 'Đơn online', icon: <ShoppingBag size={18} />, perm: 'orders.manage' },
+      { to: '/pos', label: 'Bán tại quầy', icon: <ShoppingCart size={18} />, perm: 'sales.create' },
+      { to: '/sales', label: 'Hóa đơn quầy', icon: <Receipt size={18} />, perm: 'sales.create' },
+      { to: '/shifts', label: 'Ca bán quầy', icon: <Clock size={18} />, perm: 'sales.create' },
       { to: '/customers', label: 'Khách hàng & công nợ', icon: <Users size={18} />, perm: 'customers.read' },
     ],
   },
   {
-    group: 'Hàng hóa & kho',
+    group: 'Sản phẩm',
     items: [
-      { to: '/products', label: 'Sản phẩm', icon: <Package size={18} />, perm: 'products.read' },
-      { to: '/labels', label: 'In tem mã vạch', icon: <Tag size={18} />, perm: 'labels.print' },
+      { to: '/styles', label: 'Mẫu thiết kế', icon: <Shirt size={18} />, perm: 'fashion.read' },
+      { to: '/batches', label: 'Lô gia công', icon: <Factory size={18} />, perm: 'fashion.read' },
+      { to: '/drops', label: 'Drop & định giá', icon: <Rocket size={18} />, perm: 'fashion.read' },
+      { to: '/materials', label: 'Vật tư & phụ liệu', icon: <Scissors size={18} />, perm: 'fashion.read' },
+    ],
+  },
+  {
+    group: 'Kho',
+    items: [
       { to: '/inventory', label: 'Tồn kho', icon: <Boxes size={18} />, perm: 'inventory.read' },
-      { to: '/receipts', label: 'Nhập hàng', icon: <PackagePlus size={18} />, perm: 'inventory.read' },
+      { to: '/products', label: 'Mã hàng & giá', icon: <Package size={18} />, perm: 'products.read' },
+      { to: '/receipts', label: 'Nhập kho', icon: <PackagePlus size={18} />, perm: 'inventory.read' },
       { to: '/counts', label: 'Kiểm kê', icon: <ClipboardCheck size={18} />, perm: 'inventory.read' },
       { to: '/adjustments', label: 'Xuất hủy / điều chỉnh', icon: <FileMinus size={18} />, perm: 'inventory.read' },
-      { to: '/suppliers', label: 'Nhà cung cấp', icon: <Truck size={18} />, perm: 'inventory.read' },
+      { to: '/labels', label: 'In tem mã vạch', icon: <Tag size={18} />, perm: 'labels.print' },
+      { to: '/suppliers', label: 'Xưởng & nhà cung cấp', icon: <Truck size={18} />, perm: 'inventory.read' },
     ],
   },
   {
     group: 'Quản trị',
     items: [
       { to: '/reports', label: 'Báo cáo', icon: <BarChart3 size={18} />, perm: 'reports.view' },
+      { to: '/import', label: 'Nhập từ Excel', icon: <FileSpreadsheet size={18} />, perm: 'fashion.write' },
       { to: '/users', label: 'Người dùng', icon: <UserCog size={18} />, perm: 'users.manage' },
       { to: '/settings', label: 'Cài đặt', icon: <SettingsIcon size={18} /> },
       { to: '/backup', label: 'Sao lưu & khôi phục', icon: <DatabaseBackup size={18} />, perm: 'backup.create' },
@@ -193,11 +210,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const isActive = (to: string) => (to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(to));
   const shiftBadge = shift.data ? (
     <span className="whitespace-nowrap rounded bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">{t('Ca đang mở · {name}', { name: shift.data.cashierName })}</span>
-  ) : (
-    <button className="whitespace-nowrap rounded bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-800" onClick={() => nav('/shifts')}>
-      {t('Chưa mở ca')}
-    </button>
-  );
+  ) : null;
 
   /** Máy tính, bố cục ngang: thanh menu tối trên cùng, mỗi nhóm là một nút thả xuống. */
   const topNav = (
@@ -211,7 +224,7 @@ export function Layout({ children }: { children: ReactNode }) {
           to="/pos"
           className={({ isActive: a }) => cx('flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold', a ? 'bg-brand-600 text-white' : 'text-white hover:bg-slate-800')}
         >
-          <ShoppingCart size={16} /> {t('Bán hàng')}
+          <ShoppingCart size={16} /> {t('Bán tại quầy')}
           <span className="text-[10px] font-normal opacity-70">F1</span>
         </NavLink>
       )}
@@ -219,8 +232,7 @@ export function Layout({ children }: { children: ReactNode }) {
         const items = g.items.filter((i) => (!i.perm || can(i.perm)) && i.to !== '/pos');
         if (!items.length) return null;
         return (
-          // Nút "Bán hàng" đã đứng riêng ngay trước: đổi tên nhóm cùng tên để khỏi trùng
-          <TopMenu key={g.group} label={g.group === 'Bán hàng' ? t('Cửa hàng') : t(g.group)} active={items.some((i) => isActive(i.to))}>
+          <TopMenu key={g.group} label={t(g.group)} active={items.some((i) => isActive(i.to))}>
             {(close) =>
               items.map((i) => (
                 <NavLink
@@ -341,9 +353,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="min-w-0 flex-1 truncate font-semibold">{me.store.name}</div>
           {shift.data ? (
             <span className="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">{t('Đang mở ca')}</span>
-          ) : (
-            <span className="shrink-0 rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{t('Chưa mở ca')}</span>
-          )}
+          ) : null}
           <LangSwitch />
         </header>
         {!pos && !horizontal && (
@@ -352,14 +362,10 @@ export function Layout({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-3 text-sm">
               {shift.data ? (
                 <span className="rounded bg-emerald-100 px-2 py-1 font-semibold text-emerald-700">{t('Ca đang mở · {name}', { name: shift.data.cashierName })}</span>
-              ) : (
-                <button className="rounded bg-amber-100 px-2 py-1 font-semibold text-amber-800" onClick={() => nav('/shifts')}>
-                  {t('Chưa mở ca')}
-                </button>
-              )}
+              ) : null}
               {can('sales.create') && (
                 <button className="rounded-md bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700" onClick={() => nav('/pos')}>
-                  {t('Bán hàng')} (F1)
+                  {t('Bán tại quầy')} (F1)
                 </button>
               )}
               <LangSwitch />

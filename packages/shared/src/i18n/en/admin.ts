@@ -60,7 +60,6 @@ const en: Record<string, string> = {
   'Đã có PIN. Nhập để đổi.': 'PIN already set. Enter a new one to change it.',
   'Dùng để duyệt giảm giá, hủy đơn, vượt hạn mức nợ.': 'Used to approve discounts, voids and exceeding credit limits.',
   'Xóa PIN': 'Remove PIN',
-  'bán hàng, thu nợ, mở/kết ca của mình.': 'sell, collect debt, open/close own shift.',
   'thêm quản lý hàng hóa, kho, báo cáo, duyệt PIN.': 'also manage products, inventory, reports, PIN approvals.',
   'toàn quyền, gồm người dùng, cài đặt, khôi phục dữ liệu.': 'full access, including users, settings and data restore.',
   'Đã đổi mật khẩu': 'Password changed',
@@ -107,7 +106,6 @@ const en: Record<string, string> = {
   'Tối đa / đơn (đ)': 'Max / order (đ)',
   'Để trống = không giới hạn; 0 = không được tự giảm. Vượt hạn mức cần người có quyền nhập PIN. Chủ cửa hàng không bị giới hạn.':
     'Blank = unlimited; 0 = no discounts without approval. Exceeding the limit requires an authorized PIN. The owner is not limited.',
-  'Ví dụ hiện tại: thu ngân giảm tối đa {pct}% mỗi dòng': 'Current example: cashiers can discount up to {pct}% per line',
   ', {amount} mỗi đơn': ', {amount} per order',
 
   // Sao lưu & khôi phục

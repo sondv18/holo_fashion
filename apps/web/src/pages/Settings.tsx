@@ -127,6 +127,7 @@ export default function Settings() {
             <Checkbox checked={f.updateCheckEnabled} onChange={(v) => setF({ ...f, updateCheckEnabled: v })} label={t('Tự kiểm tra phiên bản mới (chỉ gửi yêu cầu đọc thông tin phát hành, không gửi dữ liệu)')} />
           </div>
         </Card>
+        {admin && <FashionSettingsCard />}
         <DiscountLimitsCard />
         <ChangePassword />
       </div>
@@ -194,7 +195,7 @@ function DiscountLimitsCard() {
         <tbody>
           {(['cashier', 'manager'] as const).map((role) => (
             <tr key={role} className="border-t border-slate-100">
-              <td className="py-2 font-medium">{role === 'cashier' ? t('Thu ngân') : t('Quản lý')}</td>
+              <td className="py-2 font-medium">{role === 'cashier' ? t('Nhân viên') : t('Quản lý')}</td>
               <td className="pr-2">
                 <Input placeholder={t('Không giới hạn')} value={pct(lim[role].lineBp)} onChange={(e) => setPct(role, 'lineBp', e.target.value)} />
               </td>
@@ -210,8 +211,59 @@ function DiscountLimitsCard() {
       </table>
       <div className="mt-2 text-xs text-slate-500">
         {t('Để trống = không giới hạn; 0 = không được tự giảm. Vượt hạn mức cần người có quyền nhập PIN. Chủ cửa hàng không bị giới hạn.')}{' '}
-        {t('Ví dụ hiện tại: thu ngân giảm tối đa {pct}% mỗi dòng', { pct: pct(lim.cashier.lineBp) || '∞' })}
+        {t('Ví dụ hiện tại: nhân viên giảm tối đa {pct}% mỗi dòng', { pct: pct(lim.cashier.lineBp) || '∞' })}
         {lim.cashier.maxOrderMinor !== null && t(', {amount} mỗi đơn', { amount: money(lim.cashier.maxOrderMinor) })}.
+      </div>
+    </Card>
+  );
+}
+
+function FashionSettingsCard() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['fashion-settings'], queryFn: () => api.get<any>('/fashion/settings') });
+  const [f, setF] = useState<any | null>(null);
+  useEffect(() => {
+    if (q.data) setF({ ...q.data, vat: String(q.data.inputVatBp / 100), fee: String(q.data.platformFeeBp / 100), sizes: q.data.defaultSizes.join(', '), stages: q.data.batchStages.join('\n') });
+  }, [q.data]);
+  if (!f) return null;
+  const bp = (v: string) => Math.round(Math.min(100, Math.max(0, Number(v.replace(',', '.')) || 0)) * 100);
+  const save = async () => {
+    try {
+      await api.put('/fashion/settings', {
+        inputVatBp: bp(f.vat),
+        vatInCost: f.vatInCost,
+        lowStockQty: Math.max(0, Math.round(Number(f.lowStockQty) || 0)),
+        platformFeeBp: bp(f.fee),
+        defaultSizes: String(f.sizes).split(/[,;\s]+/).map((x: string) => x.trim().toUpperCase()).filter(Boolean),
+        batchStages: String(f.stages).split('\n').map((x: string) => x.trim()).filter(Boolean),
+      });
+      toast(t('Đã lưu cài đặt thời trang'));
+      void qc.invalidateQueries({ queryKey: ['fashion-settings'] });
+    } catch (e) {
+      toast(errMsg(e), 'error');
+    }
+  };
+  return (
+    <Card title={t('Sản xuất & bán online')} actions={<Button size="sm" onClick={() => void save()}>{t('Lưu')}</Button>}>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label={t('VAT đầu vào (%)')}>
+          <Input inputMode="decimal" value={f.vat} onChange={(e) => setF({ ...f, vat: e.target.value })} />
+        </Field>
+        <Field label={t('Phí sàn mặc định (%)')}>
+          <Input inputMode="decimal" value={f.fee} onChange={(e) => setF({ ...f, fee: e.target.value })} />
+        </Field>
+        <div className="md:col-span-2">
+          <Checkbox checked={f.vatInCost} onChange={(v) => setF({ ...f, vatInCost: v })} label={t('Tính VAT đầu vào vào giá vốn (không được khấu trừ)')} />
+        </div>
+        <Field label={t('Báo sắp hết khi tồn ≤')}>
+          <Input type="number" min={0} value={f.lowStockQty} onChange={(e) => setF({ ...f, lowStockQty: e.target.value })} />
+        </Field>
+        <Field label={t('Size mặc định cho mẫu mới')}>
+          <Input value={f.sizes} onChange={(e) => setF({ ...f, sizes: e.target.value })} />
+        </Field>
+        <Field label={t('Công đoạn của lô gia công (mỗi dòng một bước)')} className="md:col-span-2">
+          <Textarea rows={5} value={f.stages} onChange={(e) => setF({ ...f, stages: e.target.value })} />
+        </Field>
       </div>
     </Card>
   );

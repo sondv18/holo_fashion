@@ -13,7 +13,17 @@ import { LoginPage } from './pages/Login.tsx';
 import { SetupPage } from './pages/Setup.tsx';
 import { PosPage } from './pages/pos/PosPage.tsx';
 
-const Dashboard = lazy(() => import('./pages/Dashboard.tsx'));
+const Today = lazy(() => import('./pages/fashion/Today.tsx'));
+const Orders = lazy(() => import('./pages/fashion/Orders.tsx'));
+const Styles = lazy(() => import('./pages/fashion/Styles.tsx'));
+const StyleDetail = lazy(() => import('./pages/fashion/StyleDetail.tsx'));
+const Materials = lazy(() => import('./pages/fashion/Materials.tsx'));
+const Batches = lazy(() => import('./pages/fashion/Batches.tsx'));
+const BatchDetail = lazy(() => import('./pages/fashion/BatchDetail.tsx'));
+const Drops = lazy(() => import('./pages/fashion/Drops.tsx'));
+const DropDetail = lazy(() => import('./pages/fashion/DropDetail.tsx'));
+const ImportPage = lazy(() => import('./pages/fashion/Import.tsx'));
+const PrintPacking = lazy(() => import('./print/PrintPacking.tsx'));
 const Shifts = lazy(() => import('./pages/Shifts.tsx'));
 const Sales = lazy(() => import('./pages/Sales.tsx'));
 const Products = lazy(() => import('./pages/Products.tsx'));
@@ -92,7 +102,7 @@ export function App() {
           onLogin={async () => {
             await load();
             // Điện thoại (màn hẹp): ở lại Tổng quan; máy tính: vào thẳng màn bán hàng.
-            if (loc.pathname === '/' || loc.pathname === '/login') nav(window.matchMedia('(min-width: 1024px)').matches ? '/pos' : '/');
+            if (loc.pathname === '/' || loc.pathname === '/login') nav('/');
           }}
         />
         <Toasts />
@@ -106,7 +116,17 @@ export function App() {
         <Route path="/print/sale/:id" element={<PrintSale />} />
         <Route path="/print/shift/:id" element={<PrintShift />} />
         <Route path="/print/debt/:id" element={<PrintDebt />} />
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/print/packing" element={<PrintPacking />} />
+        <Route path="/" element={<Today />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route path="/styles" element={<Styles />} />
+        <Route path="/styles/:id" element={<StyleDetail />} />
+        <Route path="/materials" element={<Materials />} />
+        <Route path="/batches" element={<Batches />} />
+        <Route path="/batches/:id" element={<BatchDetail />} />
+        <Route path="/drops" element={<Drops />} />
+        <Route path="/drops/:id" element={<DropDetail />} />
+        <Route path="/import" element={<ImportPage />} />
         <Route path="/pos" element={<PosPage />} />
         <Route path="/shifts" element={<Shifts />} />
         <Route path="/sales" element={<Sales />} />

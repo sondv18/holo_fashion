@@ -482,7 +482,7 @@ export function listMaterials(ctx: AppContext, opts: { q?: string; includeInacti
   const q = normalizeSearch(opts.q ?? '');
   return ctx.db
     .all<Row>(
-      `SELECT p.id, p.sku, p.name, p.active, p.moq_milli, v.id AS variant_id, v.avg_cost_minor, u.name AS unit_name, u.allow_decimal,
+      `SELECT p.id, p.sku, p.name, p.active, p.moq_milli, v.id AS variant_id, v.avg_cost_minor, u.id AS unit_id, u.name AS unit_name, u.allow_decimal,
          pu.id AS product_unit_id, COALESCE(b.qty_on_hand_milli, 0) AS qty_milli,
          (SELECT COUNT(DISTINCT style_id) FROM fs_bom_lines WHERE material_product_id = p.id) AS used_in
        FROM products p JOIN product_variants v ON v.product_id = p.id JOIN units u ON u.id = v.base_unit_id
@@ -500,6 +500,7 @@ export function listMaterials(ctx: AppContext, opts: { q?: string; includeInacti
       active: !!r.active,
       variantId: r.variant_id as string,
       productUnitId: r.product_unit_id as string,
+      unitId: r.unit_id as string,
       unitName: r.unit_name as string,
       allowDecimal: !!r.allow_decimal,
       moqMilli: r.moq_milli as number | null,

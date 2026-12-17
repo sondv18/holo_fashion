@@ -1,7 +1,7 @@
 {
   "name": "HOLO Fashion",
   "short_name": "HOLO Fashion",
-  "description": "Phần mềm bán hàng cho cửa hàng nhỏ",
+  "description": "Quản lý thương hiệu thời trang nhỏ: mẫu, gia công, drop, đơn online",
   "lang": "vi",
   "start_url": "/",
   "scope": "/",

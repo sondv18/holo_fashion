@@ -45,7 +45,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const lines = Object.entries(add)
       .filter(([, v]) => v)
       .map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`);
-    src = src.replace(/\n};\s*$/, `\n${lines.join('\n')}\n};\n`);
+    src = src.replace(/\n};(\s*export default)/, `\n${lines.join('\n')}\n};$1`);
     fs.writeFileSync(target, src);
     console.log(`Đã thêm ${lines.length} câu.`);
   } else {

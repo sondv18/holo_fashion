@@ -259,7 +259,7 @@ export async function registerFashionRoutes(app: FastifyInstance, ctx: AppContex
       .send(buf);
   });
   for (const mode of ['preview', 'commit'] as const) {
-    app.post(`${base}/import/${mode}`, async (req) => {
+    app.post(`${base}/import/${mode}`, { bodyLimit: 20 * 1024 * 1024 }, async (req) => {
       need(req, 'fashion.write');
       need(req, 'orders.manage');
       need(req, 'inventory.receive');

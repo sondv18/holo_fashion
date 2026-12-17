@@ -101,7 +101,6 @@ const en: Record<string, string> = {
     'The code printed in the server log on first run (command: docker compose logs fashion). Prevents strangers from taking over a fresh install.',
   'Thông tin cửa hàng': 'Store information',
   'Tên cửa hàng *': 'Store name *',
-  'VD: Tạp hóa Minh Anh': 'e.g. Minh Anh Grocery',
   'Số điện thoại': 'Phone',
   'Địa chỉ': 'Address',
   'Tài khoản chủ cửa hàng': 'Owner account',
@@ -110,16 +109,10 @@ const en: Record<string, string> = {
   'Mật khẩu * (tối thiểu 8 ký tự)': 'Password * (at least 8 characters)',
   'Nhập lại mật khẩu *': 'Confirm password *',
   'Mã PIN duyệt * (4–6 số)': 'Approval PIN * (4–6 digits)',
-  'Dùng để duyệt nhanh khi thu ngân giảm giá vượt hạn mức, hủy đơn, ghi nợ vượt hạn mức.':
-    'Used to quickly approve when a cashier gives a discount over the limit, voids a sale, or sells on credit over the limit.',
   'Dữ liệu mẫu': 'Sample data',
-  'Tạo vài sản phẩm, khách hàng mẫu để làm quen (có thể xóa/ngừng bán sau)':
-    'Create a few sample products and customers to get familiar (can be deleted/discontinued later)',
   'Hoàn tất thiết lập': 'Finish setup',
 
   // Giới thiệu
-  'Phần mềm bán hàng dành cho cửa hàng bán lẻ nhỏ: tạp hóa, vật tư, điện nước, phụ tùng.':
-    'Point-of-sale software for small retail shops: groceries, building supplies, electrical & plumbing, spare parts.',
   'Bản này đang chạy trên máy chủ: truy cập qua Internet bằng trình duyệt, dữ liệu lưu trên máy chủ của cửa hàng.':
     "This edition runs on a server: access it over the Internet with a browser; data is stored on the store's server.",
   'Bản này chạy trên máy tính Windows: dữ liệu lưu hoàn toàn trên máy của bạn, không cần Internet.':

@@ -18,7 +18,7 @@ export const todayIso = () => isoDate(Date.now());
 export const daysAgoIso = (n: number) => isoDate(Date.now() - n * 86400_000);
 export const monthStartIso = () => todayIso().slice(0, 8) + '01';
 
-export const ROLE_LABEL: Record<string, string> = { admin: 'Chủ cửa hàng', manager: 'Quản lý', cashier: 'Thu ngân' };
+export const ROLE_LABEL: Record<string, string> = { admin: 'Chủ cửa hàng', manager: 'Quản lý', cashier: 'Nhân viên' };
 export const METHOD_LABEL: Record<string, string> = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản', card: 'Thẻ' };
 export const PERMISSION_LABEL: Record<string, string> = {
   'sales.discount': 'Giảm giá vượt hạn mức',

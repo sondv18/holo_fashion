@@ -185,7 +185,7 @@ namespace FashionHoloAI
             tray.Text = "HOLO Fashion";
             tray.Visible = true;
             ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("Mở màn hình bán hàng", null, delegate { OpenPos(); });
+            menu.Items.Add("Mở HOLO Fashion", null, delegate { OpenPos(); });
             menu.Items.Add("Mở bằng trình duyệt", null, delegate { OpenInBrowser(); });
             menu.Items.Add("Sao chép địa chỉ", null, delegate { CopyAddress(); });
             menu.Items.Add(new ToolStripSeparator());

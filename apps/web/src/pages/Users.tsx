@@ -77,7 +77,7 @@ export default function Users() {
             </Field>
             <Field label={t('Vai trò')}>
               <Select value={edit.role} onChange={(e) => setEdit({ ...edit, role: e.target.value })}>
-                <option value="cashier">{t('Thu ngân')}</option>
+                <option value="cashier">{t('Nhân viên')}</option>
                 <option value="manager">{t('Quản lý')}</option>
                 <option value="admin">{t('Chủ cửa hàng')}</option>
               </Select>
@@ -97,7 +97,7 @@ export default function Users() {
               </div>
             )}
             <div className="text-xs text-slate-500 sm:col-span-2">
-              <b>{t('Thu ngân')}</b>: {t('bán hàng, thu nợ, mở/kết ca của mình.')} <b>{t('Quản lý')}</b>: {t('thêm quản lý hàng hóa, kho, báo cáo, duyệt PIN.')} <b>{t('Chủ cửa hàng')}</b>: {t('toàn quyền, gồm người dùng, cài đặt, khôi phục dữ liệu.')}
+              <b>{t('Nhân viên')}</b>: {t('xem mẫu & tồn, nhận và xử lý đơn online, bán tại quầy, thu nợ, mở/kết ca của mình.')} <b>{t('Quản lý')}</b>: {t('thêm quản lý hàng hóa, kho, báo cáo, duyệt PIN.')} <b>{t('Chủ cửa hàng')}</b>: {t('toàn quyền, gồm người dùng, cài đặt, khôi phục dữ liệu.')}
             </div>
             {err && (
               <div className="sm:col-span-2">

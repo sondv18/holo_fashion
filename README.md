@@ -1,30 +1,31 @@
 # HOLO Fashion
 
-Phần mềm bán hàng cho cửa hàng nhỏ (tạp hóa, vật tư, điện nước, phụ tùng), dùng theo một trong hai cách:
+Phần mềm quản lý cho **thương hiệu thời trang nhỏ** (local brand bán online, có thể kèm cửa hàng): từ mẫu thiết kế, định mức vật tư, đặt xưởng gia công, đến drop, định giá và xử lý đơn online mỗi ngày. Dùng theo một trong hai cách:
 
-- **Cài trên một máy Windows** tại quầy: không cần Internet, dữ liệu nằm trên máy của bạn.
-- **Cài lên máy chủ (VPS)**: chủ và nhân viên vào bằng trình duyệt Chrome từ bất cứ đâu, kể cả điện thoại 4G.
+- **Cài trên một máy Windows**: không cần Internet, dữ liệu nằm trên máy của bạn.
+- **Cài lên máy chủ (VPS)**: chủ và nhân viên vào bằng trình duyệt từ bất cứ đâu, kể cả điện thoại.
 
- Phần mềm tự do, giấy phép **GPL-3.0-or-later**, dùng miễn phí, phi thương mại.
+Phần mềm tự do, giấy phép **GPL-3.0-or-later**, dùng miễn phí. Phiên bản hiện tại: **0.1.0** (bản đầu tiên).
 
 ## Tính năng chính
 
-- Bán hàng nhanh: nhiều đơn tạm song song, quét mã vạch (máy quét USB), tìm không dấu, phím tắt F1–F10.
-- Đơn vị quy đổi (Lon/Lốc/Thùng), bán số lẻ (kg, mét), giá lẻ / giá sỉ theo nhóm khách.
-- Thanh toán tiền mặt / chuyển khoản (VietQR) / thẻ / kết hợp / ghi nợ.
-- Ca làm việc bắt buộc, đối chiếu tiền mặt khi kết ca.
-- Phân quyền Chủ cửa hàng / Quản lý / Thu ngân; hạn mức giảm giá cấu hình được, duyệt bằng PIN quản lý.
-- Kho: nhập hàng, giá vốn bình quân di động, kiểm kê, xuất hủy, thẻ kho.
-- Công nợ khách hàng, thu nợ, hạn mức nợ, tuổi nợ.
-- Báo cáo doanh thu, lãi gộp, xuất Excel/CSV.
-- In hóa đơn nhiệt 58/80mm, in tem mã vạch (EAN-13 / Code 128).
-- Sao lưu tự động (mỗi ngày, khi kết ca, khi thoát), sao lưu ra USB/thư mục đám mây, mã hóa tùy chọn, khôi phục có kiểm tra.
+- **Hôm nay** (trang chủ): đơn đặt trong ngày, danh sách cần đóng gói (in phiếu đóng gói hàng loạt), đơn đang giao, COD chưa về, mã sắp hết, doanh thu và lãi gộp trong ngày, số suất pre-order còn lại.
+- **Mẫu thiết kế**: mỗi mẫu có màu (colorway) × size, tự sinh mã kho `MÃMẪU-MÃMÀU-SIZE` (dùng làm mã vạch); tiến độ 6 bước (ý tưởng → tech pack → rập & mẫu thử → giá vốn & giá bán → marketing → mở bán); tech pack nhiều phiên bản kèm file đính kèm; bảng thông số POM có dung sai.
+- **Định mức (BOM) & giá vốn dự tính**: vật tư theo mẫu hoặc theo màu, định mức / cái, % hao hụt, đơn giá; dòng chi phí (công may, in, wash…); R&D phân bổ theo sản lượng; VAT đầu vào tính vào giá vốn nếu cấu hình.
+- **Vật tư & phụ liệu**: tồn thật, MOQ, giá vốn bình quân; nhập qua phiếu nhập kho; phần dư mang sang drop sau.
+- **Lô gia công**: đặt xưởng theo mẫu × số lượng từng màu – size, công đoạn, chi phí; **nhận hàng + QC** (đạt / lỗi, đo điểm then chốt theo dung sai POM) → trừ vật tư, nhập thành phẩm, tính **giá vốn thực / cái**.
+- **Drop & định giá**: ngân sách và thực chi theo nhóm, phân bổ chi phí lên mỗi sản phẩm bán ra, markup, biên lãi, lãi ròng theo kênh (bán thẳng / pre-order / qua sàn có phí sàn), điểm hòa vốn, dự báo P&L và số thực tế.
+- **Đơn online**: nhiều dòng hàng, loại đơn (pre-order có số suất đánh số, thường, tặng seeding, đổi size), kênh bán, phí ship, thanh toán (chưa trả / cọc / đủ / COD), trạng thái Mới → Đã chốt → Đang giao → Thành công / Hủy-Hoàn. Chốt đơn mới trừ kho; hủy / hoàn thì cộng lại.
+- **Nhập từ Excel** theo cấu trúc file vận hành (tồn kho theo mã, định mức, vật tư, giá, đơn hàng), có xem trước.
+- Vẫn giữ đầy đủ phần **bán tại quầy** (POS) kế thừa từ HOLO POS: ca, thanh toán VietQR, công nợ, kiểm kê, tem mã vạch, báo cáo, sao lưu tự động, phân quyền Chủ / Quản lý / Nhân viên, giao diện tiếng Việt / English.
+
+Mô tả nghiệp vụ: [docs/01-mo-ta-san-pham.md](docs/01-mo-ta-san-pham.md) · đặc tả quy tắc: [docs/02-dac-ta.md](docs/02-dac-ta.md) · kế hoạch: [docs/03-ke-hoach.md](docs/03-ke-hoach.md).
 
 ## Cài đặt (người dùng)
 
 Tải tại [trang Releases](https://github.com/sondv18/holo_fashion/releases): `FashionHoloAI-<phiên bản>-Setup.exe` (cài cho người dùng hiện tại, không cần quyền Administrator) hoặc bản `portable.zip` (giải nén và chạy `FashionHoloAI.exe`). Yêu cầu Windows 10/11 64-bit có Microsoft Edge. Xem [hướng dẫn nhanh](docs/user-guide/HUONG-DAN-NHANH.txt).
 
-## Cài lên máy chủ (VPS, từ bản 2.0)
+## Cài lên máy chủ (VPS)
 
 Một lệnh trên VPS Ubuntu/Debian (Docker + HTTPS tự động):
 
@@ -44,7 +45,7 @@ Yêu cầu: Node.js ≥ 26 (dùng `node:sqlite`), pnpm 10, Windows để build l
 
 ```powershell
 pnpm install
-pnpm test            # kiểm thử (vitest) - gồm kịch bản nghiệm thu T01–T24
+pnpm test            # kiểm thử (vitest): nghiệm thu T01–T24 kế thừa + quy tắc thời trang BR-xx (chạy với TZ=UTC như CI)
 pnpm typecheck
 pnpm build           # build web (Vite) + bundle server (esbuild)
 pnpm package         # đóng gói release/ (launcher C#, runtime Node, portable zip, Setup.exe nếu có NSIS)
@@ -52,16 +53,18 @@ pnpm package         # đóng gói release/ (launcher C#, runtime Node, portable
 
 Chạy thử khi phát triển: `pnpm --filter @fashion/server dev` (cổng 48420, dữ liệu theo `FS_DATA_DIR`) và `pnpm --filter @fashion/web dev` (Vite proxy `/api`).
 
+Dữ liệu thử: với máy chủ đang chạy và chưa khởi tạo, `node scripts/seed-demo.mjs` tạo thương hiệu mẫu (mã `DEMO…`). Tài khoản chủ lấy từ `FS_SEED_USER` / `FS_SEED_PASS` / `FS_SEED_PIN`; thiếu thì sinh ngẫu nhiên và ghi vào `.devdata/seed-login.txt` (không in ra, không commit).
+
 Cấu trúc:
 
 | Thư mục | Nội dung |
 |---|---|
-| `apps/server` | Fastify + node:sqlite, nghiệp vụ trong `src/application`, HTTP trong `src/http` |
-| `apps/web` | React + Vite + Tailwind, màn POS tại `src/pages/pos` |
-| `packages/shared` | Tiền tệ số nguyên, VietQR, mã vạch, phân quyền, schema zod dùng chung |
+| `apps/server` | Fastify + node:sqlite, nghiệp vụ trong `src/application` (thời trang ở `src/application/fashion`), HTTP trong `src/http` (`fashion-routes.ts`) |
+| `apps/web` | React + Vite + Tailwind; màn thời trang ở `src/pages/fashion`, bán tại quầy ở `src/pages/pos` |
+| `packages/shared` | Tiền tệ số nguyên, VietQR, mã vạch, phân quyền, schema zod và hàm tính giá vốn / định giá (`fashion.ts`) |
 | `launcher` | Launcher C# .NET Framework 4.8 (khay hệ thống, chạy server ẩn, mở Edge `--app`) |
 | `installer` | Script NSIS |
-| `docs` | Yêu cầu (SRS), kiến trúc, ADR, hướng dẫn |
+| `docs` | Mô tả nghiệp vụ, đặc tả, kế hoạch, kiến trúc, ADR, hướng dẫn |
 
 ## Giấy phép
 

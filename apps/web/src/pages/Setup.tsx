@@ -78,7 +78,7 @@ export function SetupPage({ onDone }: { onDone: () => void }) {
         <h2 className="mb-2 font-semibold text-brand-700">1. {t('Thông tin cửa hàng')}</h2>
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
           <Field label={t('Tên cửa hàng *')} className="sm:col-span-2">
-            <Input autoFocus value={f.storeName} onChange={set('storeName')} placeholder={t('VD: Tạp hóa Minh Anh')} />
+            <Input autoFocus value={f.storeName} onChange={set('storeName')} placeholder={t('VD: Tên thương hiệu của bạn')} />
           </Field>
           <Field label={t('Số điện thoại')}>
             <Input value={f.storePhone} onChange={set('storePhone')} />
@@ -101,13 +101,13 @@ export function SetupPage({ onDone }: { onDone: () => void }) {
           <Field label={t('Nhập lại mật khẩu *')}>
             <Input type="password" value={f.adminPassword2} onChange={set('adminPassword2')} autoComplete="new-password" />
           </Field>
-          <Field label={t('Mã PIN duyệt * (4–6 số)')} hint={t('Dùng để duyệt nhanh khi thu ngân giảm giá vượt hạn mức, hủy đơn, ghi nợ vượt hạn mức.')}>
+          <Field label={t('Mã PIN duyệt * (4–6 số)')} hint={t('Dùng để duyệt nhanh khi nhân viên giảm giá vượt hạn mức, hủy đơn, ghi nợ vượt hạn mức.')}>
             <Input type="password" inputMode="numeric" maxLength={6} value={f.adminPin} onChange={(e) => setF({ ...f, adminPin: e.target.value.replace(/\D/g, '') })} />
           </Field>
         </div>
         <h2 className="mb-2 font-semibold text-brand-700">3. {t('Dữ liệu mẫu')}</h2>
         <div className="mb-6">
-          <Checkbox checked={f.sampleData} onChange={(v) => setF({ ...f, sampleData: v })} label={t('Tạo vài sản phẩm, khách hàng mẫu để làm quen (có thể xóa/ngừng bán sau)')} />
+          <Checkbox checked={f.sampleData} onChange={(v) => setF({ ...f, sampleData: v })} label={t('Tạo thương hiệu mẫu để làm quen: vật tư, 2 mẫu thiết kế, 1 lô gia công, 1 drop và vài đơn online (mã có tiền tố DEMO)')} />
         </div>
         <div className="mb-4">
           <AcceptTerms checked={agree} onChange={setAgree} />

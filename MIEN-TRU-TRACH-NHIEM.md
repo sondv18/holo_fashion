@@ -1,6 +1,6 @@
 # Miễn trừ trách nhiệm — HOLO Fashion
 
-Văn bản này áp dụng cho **mọi người** tải về, cài đặt, sử dụng, sao chép, sửa đổi hoặc phân phối lại HOLO Fashion (phần mềm bán hàng cho cửa hàng bán lẻ nhỏ, sau đây gọi là "Phần mềm"). Cài đặt hoặc sử dụng Phần mềm nghĩa là bạn đồng ý với các điều dưới đây. Nếu không đồng ý, xin đừng cài đặt và sử dụng.
+Văn bản này áp dụng cho **mọi người** tải về, cài đặt, sử dụng, sao chép, sửa đổi hoặc phân phối lại HOLO Fashion (phần mềm quản lý cho thương hiệu thời trang nhỏ, sau đây gọi là "Phần mềm"). Cài đặt hoặc sử dụng Phần mềm nghĩa là bạn đồng ý với các điều dưới đây. Nếu không đồng ý, xin đừng cài đặt và sử dụng.
 
 Phần mềm phát hành theo giấy phép GNU GPL phiên bản 3 hoặc mới hơn (file `LICENSE`). Văn bản này nhắc lại, làm rõ Điều 15 và 16 của giấy phép đó, và là điều khoản bổ sung theo Điều 7 (xem `DIEU-KHOAN-BO-SUNG.md`). Không có gì ở đây giới hạn các quyền mà GPL-3 trao cho bạn.
 
@@ -21,7 +21,7 @@ Trong phạm vi tối đa pháp luật cho phép, tác giả và những ngườ
 
 ## 4. Trách nhiệm của người sử dụng
 
-Người cài đặt và vận hành Phần mềm (chủ cửa hàng, quản trị máy chủ) tự chịu trách nhiệm:
+Người cài đặt và vận hành Phần mềm (chủ thương hiệu / cửa hàng, quản trị máy chủ) tự chịu trách nhiệm:
 
 - Đặt mật khẩu mạnh, không dùng chung tài khoản, phân quyền đúng người, khóa tài khoản của người đã nghỉ việc.
 - Giữ kín các thông tin bí mật: mật khẩu tài khoản, mã PIN duyệt, mật khẩu sao lưu, mã khởi tạo `FS_SETUP_TOKEN` khi chạy trên máy chủ. Không đưa các thông tin này lên kho mã, mạng xã hội hay gửi cho người khác.
@@ -33,7 +33,10 @@ Người cài đặt và vận hành Phần mềm (chủ cửa hàng, quản tr�
 
 ## 5. Lưu ý riêng của HOLO Fashion
 
-- Hóa đơn, phiếu in từ Phần mềm là chứng từ nội bộ, **không phải hóa đơn điện tử** theo quy định về thuế. Số liệu tồn kho, công nợ, giá vốn, doanh thu cần được người dùng đối chiếu định kỳ.
+- Hóa đơn, phiếu đóng gói và các phiếu in từ Phần mềm là chứng từ nội bộ, **không phải hóa đơn điện tử** theo quy định về thuế. Số liệu tồn kho, công nợ, giá vốn, doanh thu cần được người dùng đối chiếu định kỳ.
+- Giá vốn dự tính, phân bổ chi phí, định giá, lãi gộp, lãi ròng và điểm hòa vốn là **ước tính** dựa trên định mức và tham số người dùng nhập (tỷ lệ hao hụt, tỷ lệ bán hết, thuế, phí sàn…). Đây không phải tư vấn kinh doanh hay tài chính; người dùng tự quyết định giá bán, số lượng sản xuất và chi tiêu.
+- Bảng thông số (POM), tech pack và kết quả QC trong Phần mềm chỉ là dữ liệu lưu trữ để tham khảo; Phần mềm không thay thế việc kiểm hàng thực tế với xưởng.
+- Chức năng nhập từ Excel đọc theo tiêu đề cột và có thể hiểu sai file khác cấu trúc; luôn dùng **Xem trước** và kiểm tra kết quả trước khi ghi.
 
 ## 6. Dịch vụ của bên thứ ba
 
