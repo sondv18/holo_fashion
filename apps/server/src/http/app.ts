@@ -10,6 +10,7 @@ import type { Actor, AppContext } from '../core/context.ts';
 import { AppError } from '../core/errors.ts';
 import { resolveSession } from '../application/auth.ts';
 import { registerRoutes } from './routes.ts';
+import { registerFashionRoutes } from './fashion-routes.ts';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -146,6 +147,7 @@ export async function buildApp(ctx: AppContext, opts: BuildOptions = {}): Promis
   });
 
   await registerRoutes(app, ctx, { port: opts.port ?? 0 });
+  await registerFashionRoutes(app, ctx);
 
   // Phục vụ giao diện web đã build (SPA)
   const webDir = ctx.opts.webDir;

@@ -5,7 +5,7 @@ import type { Row } from '../db/database.ts';
 import type { AppContext } from '../core/context.ts';
 import { uuidv7 } from '../core/ids.ts';
 
-export type MovementType = 'receipt' | 'sale' | 'sale_void' | 'count_adjust' | 'adjust';
+export type MovementType = 'receipt' | 'sale' | 'sale_void' | 'count_adjust' | 'adjust' | 'production_in' | 'production_use' | 'order_out' | 'order_return';
 
 export function defaultWarehouseId(ctx: AppContext): string {
   return ctx.db.get<Row>('SELECT id FROM warehouses WHERE store_id = ? AND is_default = 1', ctx.storeId())!.id;

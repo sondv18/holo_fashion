@@ -107,7 +107,7 @@ export function App() {
         <Route path="/print/shift/:id" element={<PrintShift />} />
         <Route path="/print/debt/:id" element={<PrintDebt />} />
         <Route path="/" element={<Dashboard />} />
-        <Route path="/" element={<PosPage />} />
+        <Route path="/pos" element={<PosPage />} />
         <Route path="/shifts" element={<Shifts />} />
         <Route path="/sales" element={<Sales />} />
         <Route path="/products" element={<Products />} />

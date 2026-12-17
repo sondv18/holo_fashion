@@ -21,6 +21,12 @@ export const PERMISSIONS = [
   'shifts.view_all',
   'labels.print',
   'reports.view',
+  'fashion.read',
+  'fashion.write',
+  'production.manage',
+  'drops.manage',
+  'orders.manage',
+  'orders.cancel',
   'users.manage',
   'settings.manage',
   'backup.create',
@@ -33,7 +39,7 @@ export type RoleCode = 'admin' | 'manager' | 'cashier';
 export const ROLE_NAMES: Record<RoleCode, string> = {
   admin: 'Quản trị',
   manager: 'Quản lý',
-  cashier: 'Thu ngân',
+  cashier: 'Nhân viên',
 };
 
 const MANAGER_DENY: Permission[] = ['users.manage', 'backup.restore', 'settings.manage'];
@@ -52,6 +58,8 @@ export const ROLE_PERMISSIONS: Record<RoleCode, Permission[]> = {
     'debt.collect',
     'shifts.open_close',
     'labels.print',
+    'fashion.read',
+    'orders.manage',
   ],
 };
 
@@ -62,6 +70,7 @@ export const PERMISSION_LABELS: Partial<Record<Permission, string>> = {
   'debt.override_limit': 'Bán nợ vượt hạn mức',
   'inventory.adjust': 'Điều chỉnh kho',
   'users.manage': 'Quản lý tài khoản',
+  'orders.cancel': 'Hủy / hoàn đơn online',
 };
 
 /** Hạn mức giảm giá theo vai trò. null = không giới hạn. */

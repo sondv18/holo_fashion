@@ -208,7 +208,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </NavLink>
       {can('sales.create') && (
         <NavLink
-          to="/"
+          to="/pos"
           className={({ isActive: a }) => cx('flex h-9 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold', a ? 'bg-brand-600 text-white' : 'text-white hover:bg-slate-800')}
         >
           <ShoppingCart size={16} /> {t('Bán hàng')}

@@ -315,7 +315,7 @@ CREATE TABLE stock_movements (
   store_id TEXT NOT NULL REFERENCES stores(id),
   warehouse_id TEXT NOT NULL REFERENCES warehouses(id),
   variant_id TEXT NOT NULL REFERENCES product_variants(id),
-  movement_type TEXT NOT NULL CHECK (movement_type IN ('receipt','sale','sale_void','count_adjust','adjust')),
+  movement_type TEXT NOT NULL CHECK (movement_type IN ('receipt','sale','sale_void','count_adjust','adjust','production_in','production_use','order_out','order_return')),
   source_type TEXT NOT NULL,
   source_id TEXT NOT NULL,
   qty_delta_milli INTEGER NOT NULL,
@@ -512,6 +512,290 @@ CREATE TABLE idempotency_keys (
 );
 
 CREATE TABLE app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+`,
+  },
+  {
+    name: '0002_fashion',
+    sql: /* sql */ `
+-- Hàng hóa chia loại: goods (hàng thường), finished (thành phẩm của mẫu), material (vật tư / phụ liệu)
+ALTER TABLE products ADD COLUMN kind TEXT NOT NULL DEFAULT 'goods' CHECK (kind IN ('goods','finished','material'));
+ALTER TABLE products ADD COLUMN moq_milli INTEGER;
+CREATE INDEX idx_products_kind ON products(store_id, kind);
+
+CREATE TABLE fs_styles (
+  id TEXT PRIMARY KEY,
+  store_id TEXT NOT NULL REFERENCES stores(id),
+  code TEXT NOT NULL,
+  name TEXT NOT NULL,
+  category_id TEXT REFERENCES categories(id),
+  collection TEXT,
+  sizes_json TEXT NOT NULL,
+  retail_price_minor INTEGER NOT NULL DEFAULT 0,
+  rnd_cost_minor INTEGER NOT NULL DEFAULT 0,
+  rnd_amortized_minor INTEGER NOT NULL DEFAULT 0,
+  planned_qty INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK (status IN ('dev','active','archived')),
+  note TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (store_id, code)
+);
+CREATE TABLE fs_style_steps (
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  step INTEGER NOT NULL CHECK (step BETWEEN 1 AND 6),
+  status TEXT NOT NULL CHECK (status IN ('todo','doing','done')),
+  note TEXT,
+  updated_by TEXT REFERENCES users(id),
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (style_id, step)
+);
+CREATE TABLE fs_colorways (
+  id TEXT PRIMARY KEY,
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  code TEXT NOT NULL,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL,
+  active INTEGER NOT NULL DEFAULT 1,
+  UNIQUE (style_id, code)
+);
+CREATE TABLE fs_variants (
+  product_id TEXT PRIMARY KEY REFERENCES products(id),
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  colorway_id TEXT NOT NULL REFERENCES fs_colorways(id),
+  size TEXT NOT NULL,
+  sort INTEGER NOT NULL,
+  UNIQUE (colorway_id, size)
+);
+CREATE INDEX idx_fs_variants_style ON fs_variants(style_id);
+CREATE TABLE fs_tech_versions (
+  id TEXT PRIMARY KEY,
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  version TEXT NOT NULL,
+  note TEXT,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE fs_attachments (
+  id TEXT PRIMARY KEY,
+  store_id TEXT NOT NULL REFERENCES stores(id),
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  version_id TEXT REFERENCES fs_tech_versions(id),
+  file_name TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  content BLOB NOT NULL,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX idx_fs_attachments_style ON fs_attachments(style_id);
+CREATE TABLE fs_pom_points (
+  id TEXT PRIMARY KEY,
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  code TEXT NOT NULL,
+  name TEXT NOT NULL,
+  tol_cm REAL NOT NULL,
+  is_key INTEGER NOT NULL DEFAULT 0,
+  method TEXT,
+  sort INTEGER NOT NULL
+);
+CREATE INDEX idx_fs_pom_style ON fs_pom_points(style_id);
+CREATE TABLE fs_pom_values (
+  point_id TEXT NOT NULL REFERENCES fs_pom_points(id),
+  size TEXT NOT NULL,
+  value_cm REAL NOT NULL,
+  PRIMARY KEY (point_id, size)
+);
+CREATE TABLE fs_bom_lines (
+  id TEXT PRIMARY KEY,
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  colorway_id TEXT REFERENCES fs_colorways(id),
+  line_type TEXT NOT NULL CHECK (line_type IN ('material','cost')),
+  material_product_id TEXT REFERENCES products(id),
+  name TEXT,
+  qty_milli INTEGER NOT NULL DEFAULT 0,
+  waste_bp INTEGER NOT NULL DEFAULT 0,
+  unit_cost_minor INTEGER,
+  note TEXT,
+  sort INTEGER NOT NULL
+);
+CREATE INDEX idx_fs_bom_style ON fs_bom_lines(style_id);
+
+CREATE TABLE fs_drops (
+  id TEXT PRIMARY KEY,
+  store_id TEXT NOT NULL REFERENCES stores(id),
+  code TEXT NOT NULL,
+  name TEXT NOT NULL,
+  launch_date TEXT,
+  status TEXT NOT NULL CHECK (status IN ('planning','selling','closed')),
+  preorder_slots INTEGER NOT NULL DEFAULT 0,
+  preorder_discount_bp INTEGER NOT NULL DEFAULT 0,
+  sell_through_bp INTEGER NOT NULL DEFAULT 8500,
+  sales_tax_bp INTEGER NOT NULL DEFAULT 150,
+  return_reserve_bp INTEGER NOT NULL DEFAULT 300,
+  ship_support_minor INTEGER NOT NULL DEFAULT 0,
+  platform_fee_bp INTEGER NOT NULL DEFAULT 1400,
+  note TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (store_id, code)
+);
+CREATE TABLE fs_drop_styles (
+  drop_id TEXT NOT NULL REFERENCES fs_drops(id),
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  retail_price_minor INTEGER NOT NULL,
+  planned_qty INTEGER NOT NULL,
+  PRIMARY KEY (drop_id, style_id)
+);
+CREATE TABLE fs_drop_costs (
+  id TEXT PRIMARY KEY,
+  drop_id TEXT NOT NULL REFERENCES fs_drops(id),
+  grp TEXT NOT NULL CHECK (grp IN ('campaign','seeding','ads','ops','other')),
+  name TEXT NOT NULL,
+  budget_minor INTEGER NOT NULL,
+  actual_minor INTEGER,
+  spent_on TEXT,
+  note TEXT,
+  sort INTEGER NOT NULL
+);
+
+CREATE TABLE fs_batches (
+  id TEXT PRIMARY KEY,
+  store_id TEXT NOT NULL REFERENCES stores(id),
+  batch_no TEXT NOT NULL,
+  style_id TEXT NOT NULL REFERENCES fs_styles(id),
+  drop_id TEXT REFERENCES fs_drops(id),
+  factory_id TEXT REFERENCES suppliers(id),
+  status TEXT NOT NULL CHECK (status IN ('draft','in_progress','received','cancelled')),
+  due_date TEXT,
+  vat_bp INTEGER NOT NULL DEFAULT 0,
+  rnd_alloc_minor INTEGER NOT NULL DEFAULT 0,
+  material_cost_minor INTEGER,
+  extra_cost_minor INTEGER,
+  vat_minor INTEGER,
+  total_cost_minor INTEGER,
+  qty_passed INTEGER,
+  qty_defect INTEGER,
+  unit_cost_minor INTEGER,
+  qc_note TEXT,
+  qc_out_count INTEGER,
+  note TEXT,
+  received_at INTEGER,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (store_id, batch_no)
+);
+CREATE INDEX idx_fs_batches_status ON fs_batches(store_id, status);
+CREATE TABLE fs_batch_lines (
+  id TEXT PRIMARY KEY,
+  batch_id TEXT NOT NULL REFERENCES fs_batches(id),
+  product_id TEXT NOT NULL REFERENCES products(id),
+  qty_planned INTEGER NOT NULL,
+  qty_passed INTEGER,
+  qty_defect INTEGER,
+  cost_alloc_minor INTEGER,
+  UNIQUE (batch_id, product_id)
+);
+CREATE TABLE fs_batch_stages (
+  batch_id TEXT NOT NULL REFERENCES fs_batches(id),
+  seq INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('todo','doing','done')),
+  note TEXT,
+  done_at INTEGER,
+  PRIMARY KEY (batch_id, seq)
+);
+CREATE TABLE fs_batch_costs (
+  id TEXT PRIMARY KEY,
+  batch_id TEXT NOT NULL REFERENCES fs_batches(id),
+  name TEXT NOT NULL,
+  amount_minor INTEGER NOT NULL,
+  vat_applies INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL
+);
+CREATE TABLE fs_batch_materials (
+  id TEXT PRIMARY KEY,
+  batch_id TEXT NOT NULL REFERENCES fs_batches(id),
+  material_product_id TEXT NOT NULL REFERENCES products(id),
+  planned_qty_milli INTEGER NOT NULL,
+  actual_qty_milli INTEGER,
+  unit_cost_minor INTEGER,
+  value_minor INTEGER,
+  UNIQUE (batch_id, material_product_id)
+);
+CREATE TABLE fs_qc_measures (
+  batch_id TEXT NOT NULL REFERENCES fs_batches(id),
+  point_id TEXT NOT NULL REFERENCES fs_pom_points(id),
+  size TEXT NOT NULL,
+  measured_cm REAL NOT NULL,
+  spec_cm REAL,
+  within INTEGER NOT NULL,
+  PRIMARY KEY (batch_id, point_id, size)
+);
+
+CREATE TABLE fs_orders (
+  id TEXT PRIMARY KEY,
+  store_id TEXT NOT NULL REFERENCES stores(id),
+  order_no TEXT NOT NULL,
+  drop_id TEXT REFERENCES fs_drops(id),
+  order_type TEXT NOT NULL CHECK (order_type IN ('preorder','normal','gift','exchange')),
+  channel TEXT NOT NULL,
+  customer_id TEXT REFERENCES customers(id),
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT,
+  ship_address TEXT,
+  ref_order_id TEXT REFERENCES fs_orders(id),
+  preorder_no INTEGER,
+  subtotal_minor INTEGER NOT NULL,
+  discount_minor INTEGER NOT NULL DEFAULT 0,
+  ship_fee_minor INTEGER NOT NULL DEFAULT 0,
+  ship_cost_minor INTEGER NOT NULL DEFAULT 0,
+  platform_fee_minor INTEGER NOT NULL DEFAULT 0,
+  total_minor INTEGER NOT NULL,
+  cogs_minor INTEGER NOT NULL DEFAULT 0,
+  payment_status TEXT NOT NULL CHECK (payment_status IN ('unpaid','deposit','paid','cod')),
+  paid_minor INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK (status IN ('new','confirmed','shipping','done','cancelled')),
+  stock_posted INTEGER NOT NULL DEFAULT 0,
+  carrier TEXT,
+  tracking_no TEXT,
+  note TEXT,
+  ordered_at INTEGER NOT NULL,
+  confirmed_at INTEGER,
+  shipped_at INTEGER,
+  done_at INTEGER,
+  cancelled_at INTEGER,
+  cancel_reason TEXT,
+  cod_collected_at INTEGER,
+  idempotency_key TEXT UNIQUE,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (store_id, order_no)
+);
+CREATE INDEX idx_fs_orders_status ON fs_orders(store_id, status, ordered_at);
+CREATE INDEX idx_fs_orders_ordered ON fs_orders(store_id, ordered_at);
+CREATE INDEX idx_fs_orders_confirmed ON fs_orders(store_id, confirmed_at);
+CREATE UNIQUE INDEX uq_fs_preorder_slot ON fs_orders(drop_id, preorder_no) WHERE preorder_no IS NOT NULL AND status <> 'cancelled';
+CREATE TABLE fs_order_items (
+  id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL REFERENCES fs_orders(id),
+  product_id TEXT NOT NULL REFERENCES products(id),
+  direction TEXT NOT NULL CHECK (direction IN ('out','in')),
+  qty INTEGER NOT NULL CHECK (qty > 0),
+  list_price_minor INTEGER NOT NULL,
+  discount_bp INTEGER NOT NULL DEFAULT 0,
+  unit_price_minor INTEGER NOT NULL,
+  line_total_minor INTEGER NOT NULL,
+  cost_price_minor INTEGER,
+  cogs_minor INTEGER,
+  sku_snapshot TEXT NOT NULL,
+  name_snapshot TEXT NOT NULL,
+  sort INTEGER NOT NULL
+);
+CREATE INDEX idx_fs_order_items_order ON fs_order_items(order_id);
+CREATE INDEX idx_fs_order_items_product ON fs_order_items(product_id);
 `,
   },
 ];
