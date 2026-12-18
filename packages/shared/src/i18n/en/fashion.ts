@@ -2,7 +2,8 @@
 // Bản dịch tiếng Anh cho phần nghiệp vụ thời trang.
 const fashion: Record<string, string> = {
   "(không VAT)": "(no VAT)",
-  "* Giá vốn theo định mức dự tính (chưa có lô nhận hàng). Lãi ròng đã trừ giá vốn, chi phí phân bổ, thuế, dự phòng, ship hỗ trợ; qua sàn trừ thêm phí sàn.": "* Cost from the BOM estimate (no batch received yet). Net profit is after cost, allocated costs, tax, reserve and shipping support; marketplace also deducts the platform fee.",
+  "* Giá vốn theo định mức dự tính (chưa có lô nhận hàng).": "* Cost from the BOM estimate (no batch received yet).",
+  "Lãi ròng đã trừ giá vốn, chi phí phân bổ, thuế, dự phòng, ship hỗ trợ; qua sàn trừ thêm phí sàn.": "Net profit is after cost, allocated costs, tax, reserve and shipping support; marketplace also deducts the platform fee.",
   "Biên gộp": "Gross margin",
   "Biên lãi gộp": "Gross margin",
   "Biên lãi ròng · ROI": "Net margin · ROI",
@@ -295,7 +296,6 @@ const fashion: Record<string, string> = {
   "chưa chi": "not spent",
   "còn {n} suất": "{n} slots left",
   "dòng {n}": "row {n}",
-  "lần": "times",
   "nhập lại kho": "back to stock",
   "{n} cái ({p} sản lượng)": "{n} pcs ({p} of output)",
   "{n} mẫu": "{n} styles",

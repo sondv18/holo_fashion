@@ -491,13 +491,21 @@ function Bom({ x }: { x: any }) {
                     </Select>
                   </td>
                   <td className="p-1">
-                    <div className="flex items-center justify-end gap-1">
-                      <Input className="h-8 w-20 text-right" inputMode="decimal" value={r.qty} disabled={ro} onChange={(e) => upd(i, { qty: e.target.value })} />
-                      <span className="w-10 text-xs text-slate-500">{r.lineType === 'material' ? (m?.unitName ?? '') : t('lần')}</span>
-                    </div>
+                    {r.lineType === 'material' ? (
+                      <div className="flex items-center justify-end gap-1">
+                        <Input className="h-8 w-20 text-right" inputMode="decimal" value={r.qty} disabled={ro} onChange={(e) => upd(i, { qty: e.target.value })} />
+                        <span className="w-10 text-xs text-slate-500">{m?.unitName ?? ''}</span>
+                      </div>
+                    ) : (
+                      <span className="block pr-11 text-right text-slate-400">—</span>
+                    )}
                   </td>
                   <td className="p-1">
-                    <Input className="ml-auto h-8 w-16 text-right" inputMode="decimal" value={r.waste} disabled={ro} onChange={(e) => upd(i, { waste: e.target.value })} />
+                    {r.lineType === 'material' ? (
+                      <Input className="ml-auto h-8 w-16 text-right" inputMode="decimal" value={r.waste} disabled={ro} onChange={(e) => upd(i, { waste: e.target.value })} />
+                    ) : (
+                      <span className="block pr-3 text-right text-slate-400">—</span>
+                    )}
                   </td>
                   {showCost && (
                     <td className="p-1">

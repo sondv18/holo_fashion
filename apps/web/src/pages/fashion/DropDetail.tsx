@@ -254,7 +254,7 @@ export default function DropDetail() {
             </Button>
           </div>
         )}
-        {showCost && <p className="mt-2 text-xs text-slate-500">{t('* Giá vốn theo định mức dự tính (chưa có lô nhận hàng). Lãi ròng đã trừ giá vốn, chi phí phân bổ, thuế, dự phòng, ship hỗ trợ; qua sàn trừ thêm phí sàn.')}</p>}
+        {showCost && <p className="mt-2 text-xs text-slate-500">{x.styles.some((s: any) => s.cogsActualMinor === null) && <>{t('* Giá vốn theo định mức dự tính (chưa có lô nhận hàng).')} </>}{t('Lãi ròng đã trừ giá vốn, chi phí phân bổ, thuế, dự phòng, ship hỗ trợ; qua sàn trừ thêm phí sàn.')}</p>}
       </Card>
 
       {showCost && (
