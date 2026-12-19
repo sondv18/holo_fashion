@@ -10,6 +10,7 @@ import { useApp } from '../../lib/store.ts';
 import { d, dt, money } from '../../lib/format.ts';
 import { ORDER_STATUS_COLOR, PAYMENT_COLOR, channelLabel, orderStatusLabel, orderTypeLabel, paymentLabel } from '../../lib/fashion.ts';
 import { Badge, Button, Card, Checkbox, Loading, PageHeader, Stat, Table, type Column } from '../../components/ui.tsx';
+import { OnboardingChecklist } from '../../onboarding/index.ts';
 import { NewOrderButton, OrderDetail, printPacking } from '../../components/OrderDialogs.tsx';
 
 export default function Today() {
@@ -94,8 +95,9 @@ export default function Today() {
   const packIds = pick.size ? [...pick] : x.toPack.map((o: any) => o.id);
   return (
     <div className="space-y-4">
-      <PageHeader title={t('Hôm nay · {d}', { d: d(Date.now()) })} actions={canOrders ? <NewOrderButton onSaved={setOpen} /> : undefined} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <PageHeader title={t('Hôm nay · {d}', { d: d(Date.now()) })} actions={canOrders ? <span data-tour="today-new-order"><NewOrderButton onSaved={setOpen} /></span> : undefined} />
+      <OnboardingChecklist />
+      <div data-tour="today-stats" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t('Đơn mới hôm nay')} value={x.ordersToday.length} sub={t('{n} đơn chốt, {u} sản phẩm', { n: s.orders, u: s.units })} />
         <Stat label={t('Doanh thu hàng')} value={money(s.revenueMinor)} sub={t('Không tính phí ship, đơn tặng')} />
         {can('reports.view') && (
@@ -117,6 +119,7 @@ export default function Today() {
           ))}
         </div>
       )}
+      <div data-tour="today-pack">
       <Card
         title={t('Cần đóng gói ({n})', { n: x.toPack.length })}
         actions={
@@ -129,6 +132,7 @@ export default function Today() {
       >
         <Table rows={x.toPack} columns={packCols} rowKey={(o: any) => o.id} onRow={(o: any) => setOpen(o.id)} empty={t('Không có đơn chờ đóng gói')} />
       </Card>
+      </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title={t('Đang giao ({n})', { n: x.shipping.length })}>
           <Table

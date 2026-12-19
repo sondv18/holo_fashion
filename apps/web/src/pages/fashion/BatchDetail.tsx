@@ -66,7 +66,7 @@ export default function BatchDetail() {
               </Button>
             )}
             {manage && can('inventory.receive') && (
-              <Button onClick={() => setReceiving(true)}>
+              <Button data-tour="batch-receive" onClick={() => setReceiving(true)}>
                 <PackageCheck size={16} /> {t('Nhận hàng & QC')}
               </Button>
             )}
@@ -94,6 +94,7 @@ export default function BatchDetail() {
       {x.qcNote && <Alert>{x.qcNote}</Alert>}
 
       <div className="grid gap-4 lg:grid-cols-3">
+        <div data-tour="batch-stages">
         <Card title={t('Công đoạn')}>
           <ol className="space-y-2">
             {x.stages.map((s: any) => (
@@ -114,6 +115,7 @@ export default function BatchDetail() {
             ))}
           </ol>
         </Card>
+        </div>
         <div className="lg:col-span-2">
           <Card title={t('Số lượng theo màu – size')}>
             <Table

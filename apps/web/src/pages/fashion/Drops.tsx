@@ -33,12 +33,13 @@ export default function Drops() {
         title={t('Drop & định giá')}
         actions={
           can('drops.manage') && (
-            <Button onClick={() => setCreating({ code: '', name: '', launchDate: '', preorderSlots: 0 })}>
+            <Button data-tour="drops-add" onClick={() => setCreating({ code: '', name: '', launchDate: '', preorderSlots: 0 })}>
               <Plus size={16} /> {t('Drop mới')}
             </Button>
           )
         }
       />
+      <div data-tour="drops-list">
       <Table
         rows={list.data ?? []}
         rowKey={(r) => r.id}
@@ -64,6 +65,7 @@ export default function Drops() {
           { key: 'st', header: t('Trạng thái'), render: (r) => <Badge color={DROP_COLOR[r.status]}>{dropStatusLabel(r.status)}</Badge> },
         ]}
       />
+      </div>
       {creating && (
         <Modal
           open

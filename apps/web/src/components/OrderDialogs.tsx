@@ -368,7 +368,7 @@ export function OrderDetail({ id, onClose }: { id: string; onClose: () => void }
           </span>
         }
         footer={
-          <div className="flex w-full flex-wrap gap-2">
+          <div data-tour="order-actions" className="flex w-full flex-wrap gap-2">
             {d.status === 'new' && (
               <Button variant="secondary" onClick={() => setEdit(true)}>
                 {t('Sửa')}

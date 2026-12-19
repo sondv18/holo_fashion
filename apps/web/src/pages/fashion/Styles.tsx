@@ -159,13 +159,13 @@ export default function Styles() {
         title={t('Mẫu thiết kế')}
         actions={
           can('fashion.write') && (
-            <Button onClick={() => setCreating(true)}>
+            <Button data-tour="styles-add" onClick={() => setCreating(true)}>
               <Plus size={16} /> {t('Mẫu mới')}
             </Button>
           )
         }
       />
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div data-tour="styles-filter" className="mb-3 flex flex-wrap gap-2">
         <Input className="max-w-sm" placeholder={t('Tìm mã, tên, bộ sưu tập…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="w-44" value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t('Trạng thái')}>
           <option value="">{t('Mọi trạng thái')}</option>
@@ -176,6 +176,7 @@ export default function Styles() {
           ))}
         </Select>
       </div>
+      <div data-tour="styles-list">
       <Table
         rows={list.data ?? []}
         rowKey={(r) => r.id}
@@ -214,6 +215,7 @@ export default function Styles() {
           { key: 'st', header: t('Trạng thái'), render: (r) => <Badge color={STATUS_COLOR[r.status]}>{styleStatusLabel(r.status)}</Badge> },
         ]}
       />
+      </div>
       {creating && <StyleForm onClose={() => setCreating(false)} onSaved={(id) => nav(`/styles/${id}`)} />}
     </div>
   );

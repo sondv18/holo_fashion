@@ -105,11 +105,13 @@ export default function Orders() {
                 <Printer size={16} /> {t('In phiếu {n} đơn', { n: pick.size })}
               </Button>
             )}
-            <NewOrderButton onSaved={setOpen} />
+            <span data-tour="orders-new">
+              <NewOrderButton onSaved={setOpen} />
+            </span>
           </>
         }
       />
-      <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
+      <div data-tour="orders-filter" className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">
         <Input className="col-span-2" placeholder={t('Tìm số đơn, tên, SĐT, vận đơn…')} value={f.q} onChange={(e) => set({ q: e.target.value })} />
         <Select value={f.status} onChange={(e) => set({ status: e.target.value })} aria-label={t('Trạng thái')}>
           <option value="">{t('Mọi trạng thái')}</option>
@@ -155,7 +157,9 @@ export default function Orders() {
           <Input type="date" value={f.from} onChange={(e) => set({ from: e.target.value })} aria-label={t('Từ ngày')} />
         </div>
       </div>
-      <Table rows={list.data?.items ?? []} columns={cols} rowKey={(o) => o.id} onRow={(o) => setOpen(o.id)} empty={t('Chưa có đơn nào')} />
+      <div data-tour="orders-list">
+        <Table rows={list.data?.items ?? []} columns={cols} rowKey={(o) => o.id} onRow={(o) => setOpen(o.id)} empty={t('Chưa có đơn nào')} />
+      </div>
       <Pager total={list.data?.total ?? 0} limit={LIMIT} offset={offset} onChange={setOffset} />
       {open && <OrderDetail id={open} onClose={() => setOpen(null)} />}
     </div>

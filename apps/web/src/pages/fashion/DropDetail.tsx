@@ -153,6 +153,7 @@ export default function DropDetail() {
         </div>
       </Card>
 
+      <div data-tour="drop-pricing">
       <Card title={t('Mẫu trong drop & định giá')}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -256,6 +257,7 @@ export default function DropDetail() {
         )}
         {showCost && <p className="mt-2 text-xs text-slate-500">{x.styles.some((s: any) => s.cogsActualMinor === null) && <>{t('* Giá vốn theo định mức dự tính (chưa có lô nhận hàng).')} </>}{t('Lãi ròng đã trừ giá vốn, chi phí phân bổ, thuế, dự phòng, ship hỗ trợ; qua sàn trừ thêm phí sàn.')}</p>}
       </Card>
+      </div>
 
       {showCost && (
         <Card title={t('Chi phí drop: ngân sách & thực chi')}>
@@ -331,6 +333,7 @@ export default function DropDetail() {
 
       {showCost && (
         <div className="grid gap-4 lg:grid-cols-2">
+          <div data-tour="drop-forecast">
           <Card title={t('Dự báo kết quả drop')}>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
               <dt>{t('Vốn sản xuất')}</dt>
@@ -357,6 +360,7 @@ export default function DropDetail() {
               <dd className="text-right">{p.breakevenQty === null ? '—' : t('{n} cái ({p} sản lượng)', { n: p.breakevenQty, p: pct(p.breakevenBp) })}</dd>
             </dl>
           </Card>
+          </div>
           <Card title={t('Thực tế đến nay')}>
             <div className="grid grid-cols-2 gap-3">
               <Stat label={t('Đã sản xuất')} value={a.producedQty} sub={money(a.productionCostMinor)} />

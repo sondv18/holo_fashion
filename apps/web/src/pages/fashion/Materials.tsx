@@ -42,12 +42,12 @@ export default function Materials() {
         actions={
           <>
             {can('inventory.receive') && (
-              <Button variant="secondary" onClick={() => nav('/receipts')}>
+              <Button data-tour="materials-receive" variant="secondary" onClick={() => nav('/receipts')}>
                 <PackagePlus size={16} /> {t('Nhập vật tư')}
               </Button>
             )}
             {can('fashion.write') && (
-              <Button onClick={() => setEdit({ name: '', sku: '', unitId: units.data?.[0]?.id ?? '', moq: '', active: true })}>
+              <Button data-tour="materials-add" onClick={() => setEdit({ name: '', sku: '', unitId: units.data?.[0]?.id ?? '', moq: '', active: true })}>
                 <Plus size={16} /> {t('Thêm vật tư')}
               </Button>
             )}
@@ -62,6 +62,7 @@ export default function Materials() {
         <Input className="max-w-sm" placeholder={t('Tìm mã hoặc tên vật tư…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Checkbox checked={all} onChange={setAll} label={t('Gồm vật tư ngừng dùng')} />
       </div>
+      <div data-tour="materials-list">
       <Table
         rows={rows}
         rowKey={(r) => r.id}
@@ -94,6 +95,7 @@ export default function Materials() {
           { key: 'used', header: t('Dùng cho'), align: 'right', render: (r) => t('{n} mẫu', { n: r.usedIn }) },
         ]}
       />
+      </div>
       {edit && (
         <Modal
           open

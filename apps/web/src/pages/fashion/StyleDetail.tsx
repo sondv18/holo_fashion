@@ -37,7 +37,7 @@ export default function StyleDetail() {
               <ArrowLeft size={16} /> {t('Danh sách')}
             </Button>
             {can('production.manage') && (
-              <Button variant="secondary" onClick={() => setBatch(true)}>
+              <Button data-tour="style-new-batch" variant="secondary" onClick={() => setBatch(true)}>
                 <Factory size={16} /> {t('Tạo lô gia công')}
               </Button>
             )}
@@ -57,6 +57,7 @@ export default function StyleDetail() {
           {can('reports.view') && <span>{t('R&D {a} · đã phân bổ {b}', { a: money(x.rndCostMinor), b: money(x.rndAmortizedMinor) })}</span>}
         </div>
       </PageHeader>
+      <div data-tour="style-tabs">
       <Tabs<Tab>
         value={tab}
         onChange={setTab}
@@ -68,6 +69,7 @@ export default function StyleDetail() {
           { value: 'bom', label: t('Định mức & giá vốn') },
         ]}
       />
+      </div>
       <div className="mt-4">
         {tab === 'variants' && <Variants x={x} />}
         {tab === 'steps' && <Steps x={x} />}

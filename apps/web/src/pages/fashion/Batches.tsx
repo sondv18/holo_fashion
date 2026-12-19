@@ -153,7 +153,7 @@ export default function Batches() {
         title={t('Lô gia công')}
         actions={
           can('production.manage') && (
-            <Button onClick={() => setCreating(true)}>
+            <Button data-tour="batches-add" onClick={() => setCreating(true)}>
               <Plus size={16} /> {t('Lô mới')}
             </Button>
           )
@@ -167,6 +167,7 @@ export default function Batches() {
           </option>
         ))}
       </Select>
+      <div data-tour="batches-list">
       <Table
         rows={list.data ?? []}
         rowKey={(r) => r.id}
@@ -204,6 +205,7 @@ export default function Batches() {
           },
         ]}
       />
+      </div>
       {creating && <NewBatch onClose={() => setCreating(false)} onSaved={(id) => nav(`/batches/${id}`)} />}
     </div>
   );
