@@ -160,17 +160,18 @@ export function computeOrder(lines: PricedLine[], orderDiscountMinor: number): C
   };
 }
 
-const vnd = new Intl.NumberFormat('vi-VN');
+// signDisplay 'negative': số âm làm tròn về 0 (và -0) hiện "0", không hiện "-0".
+const vnd = new Intl.NumberFormat('vi-VN', { signDisplay: 'negative' });
 export function formatMoney(minor: number): string {
-  return `${vnd.format(minor)} ₫`;
+  return `${vnd.format(Math.round(minor) || 0)} ₫`;
 }
 export function formatNumber(n: number): string {
-  return vnd.format(n);
+  return vnd.format(n || 0);
 }
 
 /** 1500 -> "1,5"; 3000 -> "3" */
 export function formatQty(qtyMilli: number): string {
-  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(qtyMilli / QTY_SCALE);
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3, signDisplay: 'negative' }).format((qtyMilli || 0) / QTY_SCALE);
 }
 
 /** "1,5" | "1.5" | "2" -> milli. Trả null nếu không hợp lệ hoặc quá 3 chữ số thập phân. */

@@ -34,7 +34,7 @@ export const ORDER_STATUS_COLOR: Record<string, 'slate' | 'green' | 'red' | 'amb
 export const PAYMENT_COLOR: Record<string, 'slate' | 'green' | 'red' | 'amber' | 'blue'> = { unpaid: 'red', deposit: 'amber', paid: 'green', cod: 'slate' };
 
 /** % từ basis points, 1 chữ số thập phân. */
-export const pct = (bp: number | null | undefined) => (bp === null || bp === undefined ? '—' : `${(bp / 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`);
+export const pct = (bp: number | null | undefined) => (bp === null || bp === undefined ? '—' : `${(bp / 100).toLocaleString('vi-VN', { maximumFractionDigits: 1, signDisplay: 'negative' })}%`);
 /** Số lượng (đơn vị cơ sở milli) dạng số thường. */
 export const qtyNum = (milli: number) => (milli / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
 /** Chuỗi số người dùng gõ ("0,35" hoặc "0.35") → số. */
