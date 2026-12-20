@@ -5,7 +5,7 @@
 # Cập nhật:  docker compose pull && docker compose up -d
 services:
   fashion:
-    image: ghcr.io/sondv18/holo_fashion:${FS_VERSION:-2}
+    image: ghcr.io/sondv18/holo_fashion:${FS_VERSION:-0}
     restart: unless-stopped
     environment:
       FS_PUBLIC_HOSTS: ${FS_DOMAIN:?Khai báo FS_DOMAIN trong file .env}
