@@ -27,7 +27,18 @@ export default function Today() {
       </div>
     );
   }
-  if (!r.data) return <Loading />;
+  // Đang tải: vẫn vẽ khung data-tour để bấm ❓ lúc này hướng dẫn không bỏ bước (bộ đếm "Bước x/y" không đổi).
+  if (!r.data)
+    return (
+      <div className="space-y-4">
+        <PageHeader title={t('Hôm nay')} />
+        <OnboardingChecklist />
+        <div data-tour="today-stats" className="min-h-24 rounded-xl border border-slate-200 bg-white">
+          <Loading />
+        </div>
+        <div data-tour="today-pack" className="min-h-24 rounded-xl border border-slate-200 bg-white" />
+      </div>
+    );
   const x = r.data;
   const s = x.sales;
   const cols: Column<any>[] = [
