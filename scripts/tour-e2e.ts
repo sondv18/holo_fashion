@@ -13,7 +13,7 @@
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -22,6 +22,7 @@ const SHOTS = process.env.POS_E2E_SHOTS ?? '';
 const accounts = [
   { user: process.env.POS_E2E_USER, pass: process.env.POS_E2E_PASS },
   { user: process.env.POS_E2E_USER2, pass: process.env.POS_E2E_PASS2 },
+  { user: process.env.POS_E2E_USER3, pass: process.env.POS_E2E_PASS3 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
   console.error('Cần POS_E2E_USER và POS_E2E_PASS (tài khoản thử).');
@@ -39,8 +40,9 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.POS_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  const args = ['--lang=vi-VN'];
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args });
+  return chromium.launch({ executablePath: b, headless: true, args });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -180,10 +182,13 @@ async function openRecords(page: Page, label: string, viewer: { role: string; pe
       await page.locator('.driver-popover-close-btn').click();
       continue;
     }
+    const totalBefore = /(?:Bước|Step) \d+\/(\d+)/.exec(p.progress)?.[1];
     // bấm vào bản ghi dưới lớp phủ (người dùng bấm được vào phần tử đang được chỉ)
     await row.click();
     await page.waitForFunction((prev) => document.querySelector('.driver-popover')?.getAttribute('data-tour-step') !== prev, p.step, { timeout: 10000 }).catch(() => {});
     const q = await readPop(page);
+    const totalAfter = q ? /(?:Bước|Step) \d+\/(\d+)/.exec(q.progress)?.[1] : undefined;
+    if (totalBefore !== totalAfter) errors.push(`[${label}] ${id}: tổng bước đổi khi mở bản ghi (${p.progress} → ${q?.progress})`);
     if (q?.step !== `${id}:${k2}`) errors.push(`[${label}] ${id}: mở bản ghi xong hướng dẫn ở "${q?.step}", mong "${id}:${k2}" (${record})`);
     else {
       console.log(`  ${label} ${id}: mở bản ghi → ${record}`);
@@ -191,6 +196,62 @@ async function openRecords(page: Page, label: string, viewer: { role: string; pe
     }
     if (await page.locator('.driver-popover-close-btn').isVisible().catch(() => false)) await page.locator('.driver-popover-close-btn').click();
     await page.keyboard.press('Escape').catch(() => {});
+  }
+}
+
+/** Tổng "Bước x/y" khi bấm ❓ > "Chỉ màn này"; slow = làm chậm mọi API dữ liệu 1,5 giây (máy yếu, mạng LAN). */
+async function helpTotal(page: Page, route: string, slow: boolean): Promise<string | null> {
+  const delay = async (r: Route) => {
+    await new Promise((x) => setTimeout(x, 1500));
+    await r.continue().catch(() => {});
+  };
+  const pattern = /\/api\/v1\/(?!auth\/)/;
+  if (slow) await page.route(pattern, delay);
+  try {
+    await page.goto(BASE + route, { waitUntil: slow ? 'commit' : 'load' });
+    const help = page.locator('[data-tour="onb-help"]:visible').first();
+    await help.waitFor({ state: 'visible', timeout: 10000 });
+    if (!slow) await page.waitForLoadState('networkidle').catch(() => {});
+    await help.click();
+    const only = page.locator('[data-onb-help="only-here"]');
+    if (!(await only.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false))) return null;
+    await only.click();
+    const p = await readPop(page);
+    const total = p ? (/(?:Bước|Step) \d+\/(\d+)/.exec(p.progress)?.[1] ?? null) : null;
+    if (await page.locator('.driver-popover-close-btn').isVisible().catch(() => false)) await page.locator('.driver-popover-close-btn').click();
+    return total;
+  } finally {
+    if (slow) await page.unroute(pattern, delay);
+  }
+}
+
+async function slowLoading(page: Page, label: string, viewer: { role: string; permissions: string[] }, desktop: boolean) {
+  for (const t of journeySegments(FULL_JOURNEY, TOURS, viewer).filter((x) => stepsForDevice(x, desktop).length)) {
+    const route = t.routes?.[0] ?? '/';
+    if (route === '/pos') continue; // màn bán hàng có nút ❓ riêng trong thanh tab, bước mở ca tùy trạng thái ca
+    const normal = await helpTotal(page, route, false);
+    const slow = await helpTotal(page, route, true);
+    if (!normal) warn.push(`[${label}] ${t.id}: ❓ không mở được "Chỉ màn này" trên ${route}`);
+    else if (normal !== slow) errors.push(`[${label}] ${t.id}: bấm ❓ khi màn đang tải, tổng bước ${slow} ≠ ${normal}`);
+    else console.log(`  ${label} ${t.id}: ❓ lúc đang tải giữ tổng ${normal} bước`);
+  }
+}
+
+/** Mở các màn chi tiết như người dùng (kể cả nhân viên không xem giá vốn): lỗi trang bị bắt qua pageerror. */
+async function openDetails(page: Page, label: string, desktop: boolean) {
+  for (const [list, detail] of [
+    ['/styles', 'style-tabs'],
+    ['/batches', 'batch-stages'],
+    ['/drops', 'drop-pricing'],
+    ['/materials', ''],
+  ] as const) {
+    await page.goto(BASE + list);
+    const tag = list.slice(1) + '-list';
+    if (!(await visible(page, [tag], 6000))) continue; // không có quyền vào màn
+    const row = page.locator(`${sel(tag)} ${desktop ? 'tbody tr' : '.cursor-pointer'}`).first();
+    if (!detail || !(await row.isVisible().catch(() => false))) continue;
+    await row.click();
+    if (!(await visible(page, [detail], 8000))) errors.push(`[${label}] mở bản ghi ở ${list} không thấy ${sel(detail)}`);
   }
 }
 
@@ -326,7 +387,7 @@ try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, me.store.id, me.user.id);
       const page = await ctx.newPage();
@@ -336,6 +397,8 @@ try {
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await openRecords(page, label, me, vp.desktop);
+      await openDetails(page, label, vp.desktop);
+      await slowLoading(page, label, me, vp.desktop);
       await runJourney(page, label, me, vp.desktop);
       await ctx.close();
     }
