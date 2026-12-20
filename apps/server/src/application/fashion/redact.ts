@@ -10,7 +10,11 @@ export function redactCosts<T>(v: T): T {
   if (v === null || typeof v !== 'object' || v instanceof Date || Buffer.isBuffer(v)) return v;
   const out: Record<string, unknown> = {};
   for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
-    if (COST_KEY.test(k) && !KEEP.has(k)) continue;
+    if (COST_KEY.test(k) && !KEEP.has(k)) {
+      // danh sách (vd. costs của lô / drop) thành mảng rỗng để giao diện vẫn duyệt được; số liệu thì bỏ hẳn
+      if (Array.isArray(x)) out[k] = [];
+      continue;
+    }
     out[k] = redactCosts(x);
   }
   return out as T;

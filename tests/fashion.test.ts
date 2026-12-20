@@ -395,7 +395,7 @@ describe('Hôm nay & drop', () => {
   });
   it('BR-33 API không trả giá vốn, lãi, chi phí cho nhân viên (chủ vẫn thấy)', async () => {
     const s = await Client.login(env, 'nhanvien', 'nhanvien123');
-    const leak = /"[a-zA-Z]*(cost|cogs|profit|rnd|margin|markup|breakeven|roi)[a-zA-Z]*"\s*:/gi;
+    const leak = /"[a-zA-Z]*(cost|cogs|profit|rnd|margin|markup|breakeven|roi)[a-zA-Z]*"\s*:(?!\[\])/gi; // danh sách chi phí còn lại là mảng rỗng
     const keys = (body: string) => [...body.matchAll(leak)].map((m) => m[0]).filter((k) => !k.startsWith('"shipCostMinor"'));
     for (const path of ['/fashion/today', '/fashion/styles?q=&status=', `/fashion/styles/${ids.style}`, '/fashion/materials', '/fashion/batches', `/fashion/batches/${ids.batch}`, '/fashion/drops', `/fashion/drops/${ids.drop}`, `/fashion/orders/${ids.dup}`]) {
       const r = await s.get(path);
