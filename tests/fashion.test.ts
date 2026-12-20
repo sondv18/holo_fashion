@@ -393,6 +393,21 @@ describe('Hôm nay & drop', () => {
     expect(r.statusCode).toBe(403);
     expect((await s.post('/fashion/batches', { styleId: ids.style, lines: [{ productId: ids.wS, qty: 1 }] })).statusCode).toBe(403);
   });
+  it('BR-33 API không trả giá vốn, lãi, chi phí cho nhân viên (chủ vẫn thấy)', async () => {
+    const s = await Client.login(env, 'nhanvien', 'nhanvien123');
+    const leak = /"[a-zA-Z]*(cost|cogs|profit|rnd|margin|markup|breakeven|roi)[a-zA-Z]*"\s*:/gi;
+    const keys = (body: string) => [...body.matchAll(leak)].map((m) => m[0]).filter((k) => !k.startsWith('"shipCostMinor"'));
+    for (const path of ['/fashion/today', '/fashion/styles?q=&status=', `/fashion/styles/${ids.style}`, '/fashion/materials', '/fashion/batches', `/fashion/batches/${ids.batch}`, '/fashion/drops', `/fashion/drops/${ids.drop}`, `/fashion/orders/${ids.dup}`]) {
+      const r = await s.get(path);
+      expect(r.statusCode, path).toBe(200);
+      expect(keys(r.body), path).toEqual([]);
+    }
+    const order = (await s.get(`/fashion/orders/${ids.dup}`)).json();
+    expect(order).toHaveProperty('shipCostMinor'); // form sửa đơn của nhân viên vẫn giữ phí ship shop chịu
+    const own = await c.ok<any>('GET', `/fashion/batches/${ids.batch}`);
+    expect(own.unitCostMinor).toBeGreaterThan(0);
+    expect((await c.ok<any>('GET', '/fashion/today')).sales).toHaveProperty('grossProfitMinor');
+  });
 });
 
 describe('Nhập từ Excel', () => {

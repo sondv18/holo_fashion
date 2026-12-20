@@ -29,6 +29,7 @@ import * as production from '../application/fashion/production.ts';
 import * as drops from '../application/fashion/drops.ts';
 import * as orders from '../application/fashion/orders.ts';
 import * as importer from '../application/fashion/importer.ts';
+import { redactCosts } from '../application/fashion/redact.ts';
 
 function nextDay(d: string): string {
   const s = d.replace(/-/g, '');
@@ -47,6 +48,11 @@ export async function registerFashionRoutes(app: FastifyInstance, ctx: AppContex
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) throw badRequest('Ngày không hợp lệ');
     return v;
   };
+  // Nhân viên không có reports.view: bỏ giá vốn / lãi / chi phí khỏi mọi dữ liệu đọc của /fashion (giao diện cũng ẩn).
+  app.addHook('preSerialization', async (req, _reply, payload) => {
+    if (req.method !== 'GET' || !req.url.startsWith(base + '/') || !req.actor || req.actor.permissions.has('reports.view')) return payload;
+    return redactCosts(payload);
+  });
 
   // ---------- Cài đặt
   app.get(`${base}/settings`, async () => styles.fashionSettings(ctx));
