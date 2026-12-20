@@ -7,7 +7,7 @@
 //  - sổ đơn hàng (Mã đơn, Ngày, Loại đơn, Khách & SĐT, Kênh, SKU, Size, SL, Phí ship, Thanh toán, Trạng thái) → đơn nhiều dòng
 // Nhận diện bảng theo dòng tiêu đề (không phụ thuộc tên sheet, vị trí cột). Xem trước = chạy thật trong giao dịch rồi hoàn tác.
 import ExcelJS from 'exceljs';
-import { normalizeSearch, variantSku, withWaste, type Channel, type OrderType, type PaymentStatus, type OrderStatus } from '@fashion/shared';
+import { normalizeSearch, variantSku, withWaste, zonedDateToEpoch, type Channel, type OrderType, type PaymentStatus, type OrderStatus } from '@fashion/shared';
 import type { Row } from '../../db/database.ts';
 import type { Actor, AppContext } from '../../core/context.ts';
 import { AppError, badRequest } from '../../core/errors.ts';
@@ -231,15 +231,25 @@ function splitCustomer(s: string): { name: string; phone: string | null } {
   const name = (m ? s.replace(m[1]!, '') : s).replace(/[—–-]+\s*$/, '').replace(/^\s*[—–-]+/, '').replace(/\s[—–-]\s*$/, '').trim();
   return { name: name || 'Khách lẻ', phone };
 }
-function toEpoch(v: Cell, ctx: AppContext): number | undefined {
-  if (v instanceof Date) return v.getTime();
-  if (typeof v === 'number' && v > 20000 && v < 80000) return Math.round((v - 25569) * 86_400_000);
+/**
+ * Ngày giờ trong file Excel → epoch. Ô ngày của Excel không có múi giờ: ExcelJS trả Date mà các thành phần UTC chính là
+ * giờ ghi trong file, nên phải hiểu theo múi giờ cửa hàng (không dùng thẳng getTime(), sẽ lệch 7 tiếng ở VN).
+ * Chuỗi chỉ có ngày → 10:00 sáng giờ cửa hàng.
+ */
+export function sheetTimeToEpoch(v: Cell, timeZone: string): number | undefined {
+  let wall: number | undefined;
+  if (v instanceof Date) wall = v.getTime();
+  else if (typeof v === 'number' && v > 20000 && v < 80000) wall = Math.round((v - 25569) * 86_400_000);
+  if (wall !== undefined) {
+    if (!Number.isFinite(wall)) return undefined;
+    const dayStart = Math.floor(wall / 86_400_000) * 86_400_000;
+    return zonedDateToEpoch(new Date(dayStart).toISOString().slice(0, 10), timeZone) + (wall - dayStart);
+  }
   const s = str(v);
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/) ?? s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
   if (!m) return undefined;
   const [y, mo, d] = s.includes('/') ? [Number(m[3]), Number(m[2]), Number(m[1])] : [Number(m[1]), Number(m[2]), Number(m[3])];
-  void ctx;
-  return Date.UTC(y, mo - 1, d, 3, 0, 0);
+  return zonedDateToEpoch(`${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`, timeZone) + 10 * 3_600_000;
 }
 
 class Rollback extends Error {}
@@ -473,7 +483,7 @@ export async function importFashion(ctx: AppContext, actor: Actor, buf: Buffer, 
                 paymentStatus: pay === 'deposit' ? 'unpaid' : pay,
                 paidMinor: 0,
                 note: [str(h.get('note')), `Mã gốc: ${no}`].filter(Boolean).join(' · '),
-                orderedAt: toEpoch(h.get('date'), ctx),
+                orderedAt: sheetTimeToEpoch(h.get('date'), ctx.tz()),
                 confirm: false,
               },
               `import:${no}`,
