@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Fashion - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.0 /DSRCDIR=..\release\FashionHoloAI /DOUTFILE=..\release\FashionHoloAI-0.1.0-Setup.exe FashionHoloAI.nsi
+; Build: makensis /DVERSION=0.1.1 /DSRCDIR=..\release\FashionHoloAI /DOUTFILE=..\release\FashionHoloAI-0.1.1-Setup.exe FashionHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
