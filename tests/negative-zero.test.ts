@@ -19,10 +19,12 @@ describe('định dạng số 0 không mang dấu âm', () => {
 });
 
 describe('phần trăm (biên lãi, tỷ lệ bán hết) không hiện "-0%"', async () => {
-  const { pct } = await import('../apps/web/src/lib/fashion.ts');
+  const { pct, qtyNum } = await import('../apps/web/src/lib/fashion.ts');
   it('làm tròn về 0', () => {
     expect(pct(-3)).toBe('0%');
     expect(pct(-0)).toBe('0%');
     expect(pct(-1250)).toBe('-12,5%');
+    expect(qtyNum(-0)).toBe('0');
+    expect(qtyNum(-0.4)).toBe('0');
   });
 });

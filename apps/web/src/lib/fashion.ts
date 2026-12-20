@@ -36,7 +36,7 @@ export const PAYMENT_COLOR: Record<string, 'slate' | 'green' | 'red' | 'amber' |
 /** % từ basis points, 1 chữ số thập phân. */
 export const pct = (bp: number | null | undefined) => (bp === null || bp === undefined ? '—' : `${(bp / 100).toLocaleString('vi-VN', { maximumFractionDigits: 1, signDisplay: 'negative' })}%`);
 /** Số lượng (đơn vị cơ sở milli) dạng số thường. */
-export const qtyNum = (milli: number) => (milli / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
+export const qtyNum = (milli: number) => ((milli || 0) / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 3, signDisplay: 'negative' });
 /** Chuỗi số người dùng gõ ("0,35" hoặc "0.35") → số. */
 export function parseDec(s: string): number | null {
   const v = s.trim().replace(/\s/g, '').replace(',', '.');
