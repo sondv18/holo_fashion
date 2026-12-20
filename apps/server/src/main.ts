@@ -23,6 +23,7 @@ import { isSetupDone } from './application/auth.ts';
 import { createBackup } from './application/backup.ts';
 import { writeLauncherConfig } from './application/system.ts';
 import { reconcileStock } from './application/inventory.ts';
+import { localDay } from './core/day.ts';
 
 declare const __APP_VERSION__: string;
 const VERSION = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.0.0-dev';
@@ -92,7 +93,7 @@ async function main(): Promise<void> {
   // dọn log cũ (giữ 14 file)
   const logs = fs.readdirSync(path.join(dataDir, 'logs')).filter((f) => f.endsWith('.log')).sort();
   for (const f of logs.slice(0, Math.max(0, logs.length - 14))) fs.rmSync(path.join(dataDir, 'logs', f), { force: true });
-  const day = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const day = localDay();
   const logFile = path.join(dataDir, 'logs', `server-${day}.log`);
 
   const dbPath = path.join(dataDir, 'fashion.db');
