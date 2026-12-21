@@ -110,6 +110,12 @@ describe('Hàm tính thuần', () => {
 });
 
 describe('Mẫu, biến thể, định mức', () => {
+  it('Màu/size sinh từ mẫu không xóa riêng được (PRODUCT_IN_STYLE), vẫn còn trong mẫu', async () => {
+    const r = await c.req('DELETE', `/products/${sku(await c.ok<any>('GET', `/fashion/styles/${ids.style}`), 'TEE01-WHT-S')}`);
+    expect(r.statusCode).toBe(409);
+    expect(r.json().code).toBe('PRODUCT_IN_STYLE');
+    expect((await c.ok<any>('GET', `/fashion/styles/${ids.style}`)).variants).toHaveLength(6);
+  });
   it('BR-01 mẫu sinh mã kho theo màu × size: <mã mẫu>-<mã màu>-<size>', async () => {
     const s = await c.ok<any>('GET', `/fashion/styles/${ids.style}`);
     expect(s.code).toBe('TEE01');
