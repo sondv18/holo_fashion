@@ -1,10 +1,16 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Fashion - cài theo người dùng (không cần quyền Administrator)
 ; Build: makensis /DVERSION=0.1.1 /DSRCDIR=..\release\FashionHoloAI /DOUTFILE=..\release\FashionHoloAI-0.1.1-Setup.exe FashionHoloAI.nsi
+; Trình gỡ cài đặt được ký riêng: build trước với /DINNER /DUNINSTOUT=<đường dẫn> rồi chạy file đó để ghi Uninstall.exe;
+; bản thật nhận /DUNINSTEXE=<Uninstall.exe đã ký> và chép nguyên file thay vì tự sinh trình gỡ chưa ký.
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+!ifdef INNER
+  SetCompress off
+!else
+  SetCompressor /SOLID lzma
+!endif
 
 !ifndef VERSION
   !define VERSION "0.0.0"
@@ -47,6 +53,10 @@ VIAddVersionKey /LANG=${LANG_VIETNAMESE} "LegalCopyright" "GPL-3.0-or-later"
 VIAddVersionKey /LANG=${LANG_VIETNAMESE} "FileDescription" "Bo cai ${APPNAME}"
 
 Function .onInit
+!ifdef INNER
+  WriteUninstaller "${UNINSTOUT}"
+  Quit
+!endif
   ; Nếu ứng dụng đang chạy thì yêu cầu thoát trước (dữ liệu nằm ngoài thư mục cài, không bị ghi đè)
   FindWindow $0 "" "HOLO Fashion"
   ${If} $0 = 0
@@ -64,9 +74,15 @@ Section "Install"
   RMDir /r "$INSTDIR\web"
   RMDir /r "$INSTDIR\server"
   RMDir /r "$INSTDIR\runtime"
+!ifndef INNER
   File /r "${SRCDIR}\*.*"
+!endif
   WriteRegStr HKCU "Software\FashionHoloAI" "InstallDir" "$INSTDIR"
+!ifdef UNINSTEXE
+  File "/oname=Uninstall.exe" "${UNINSTEXE}"
+!else
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+!endif
   ; Bỏ lối tắt của tên cũ (HOLO Fashion) khi cập nhật lên bản đã đổi tên
   Delete "$DESKTOP\HOLO Fashion.lnk"
   RMDir /r "$SMPROGRAMS\HOLO Fashion"

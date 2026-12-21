@@ -23,9 +23,68 @@ jobs:
       - run: pnpm build
       - name: Install NSIS
         run: choco install nsis -y --no-progress
-      - run: pnpm package
+      # Đóng gói 2 vòng để ký số bằng SignPath (chỉ khi đẩy tag v* và repo đã đặt biến SIGNPATH_ORGANIZATION_ID).
+      # Chưa cấu hình SignPath thì các bước ký tự bỏ qua, file phát hành giống như trước (chưa ký).
+      - name: Đóng gói vòng 1 (thư mục ứng dụng + Uninstall.exe)
+        run: pnpm package
         env:
+          HOLO_STAGE: app
           MAKENSIS: C:\Program Files (x86)\NSIS\makensis.exe
+      - name: Tải exe cần ký lên (vòng 1)
+        id: up_inner
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-inner
+          path: release/to-sign/*.exe
+          if-no-files-found: error
+      - name: Ký launcher + Uninstall.exe (SignPath)
+        if: steps.up_inner.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || github.event.repository.name }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: inner
+          github-artifact-id: ${{ steps.up_inner.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: release/to-sign
+      - name: Đóng gói vòng 2 (zip + bộ cài)
+        run: pnpm package
+        env:
+          HOLO_STAGE: dist
+          MAKENSIS: C:\Program Files (x86)\NSIS\makensis.exe
+      - name: Tải bộ cài cần ký lên (vòng 2)
+        id: up_setup
+        if: steps.up_inner.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-setup
+          path: release/*-Setup.exe
+          if-no-files-found: error
+      - name: Ký Setup.exe (SignPath)
+        if: steps.up_setup.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || github.event.repository.name }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.up_setup.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: release
+      - name: Kiểm tra chữ ký
+        if: steps.up_setup.outcome == 'success'
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem release/to-sign/*.exe) + @(Get-ChildItem release/*-Setup.exe)
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature $f.FullName
+            Write-Host "$($f.Name): $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -ne 'Valid') { throw "Chưa ký hợp lệ: $($f.Name)" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: FashionHoloAI-release

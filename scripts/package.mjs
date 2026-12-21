@@ -4,6 +4,11 @@
 //   release/FashionHoloAI-<ver>-portable.zip   bản chạy ngay (dữ liệu nằm cạnh exe)
 //   release/FashionHoloAI-<ver>-Setup.exe      bộ cài NSIS (nếu máy có makensis)
 // Yêu cầu: đã chạy `pnpm build` (web + server). Launcher tự build bằng csc.
+//
+// Ký số (SignPath trong CI) cần 2 vòng, nên có biến HOLO_STAGE:
+//   HOLO_STAGE=app   ghép thư mục ứng dụng + tạo Uninstall.exe riêng, chép các exe cần ký vào release/to-sign/ rồi dừng
+//   HOLO_STAGE=dist  lấy exe (đã ký) trong release/to-sign/ đặt lại vào chỗ, rồi đóng zip + bộ cài
+//   không đặt        làm cả hai liền một mạch (dùng trên máy cá nhân, exe không ký)
 import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +19,8 @@ const ver = pkg.version;
 const rel = path.join(root, 'release');
 const app = path.join(rel, 'FashionHoloAI');
 const cp = (a, b) => fs.cpSync(a, b, { recursive: true });
+const stage = process.env.HOLO_STAGE ?? 'all';
+const toSign = path.join(rel, 'to-sign');
 const must = (p, hint) => {
   if (!fs.existsSync(p)) {
     console.error(`Thiếu ${p}. ${hint}`);
@@ -25,6 +32,18 @@ const nodeExe = process.env.FS_NODE_EXE ?? (fs.existsSync(path.join(root, '.tool
 must(path.join(root, 'apps/server/dist/main.cjs'), 'Chạy `pnpm build` trước.');
 must(path.join(root, 'apps/web/dist/index.html'), 'Chạy `pnpm build` trước.');
 
+const candidates = [process.env.MAKENSIS, 'C:/Program Files (x86)/NSIS/makensis.exe', 'C:/Program Files/NSIS/makensis.exe'].filter(Boolean);
+const makensis = candidates.find((c) => fs.existsSync(c)) ?? (() => {
+  try {
+    execSync('makensis -VERSION', { stdio: 'ignore' });
+    return 'makensis';
+  } catch {
+    return null;
+  }
+})();
+const nsi = path.join(root, 'installer/FashionHoloAI.nsi');
+
+if (stage !== 'dist') {
 console.log('> Build launcher');
 execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'launcher/build.ps1')], { stdio: 'inherit' });
 
@@ -54,6 +73,29 @@ fs.copyFileSync(path.join(root, 'apps/server/dist/THIRD_PARTY_LICENSES.txt'), pa
 fs.copyFileSync(path.join(root, 'docs/user-guide/HUONG-DAN-NHANH.txt'), path.join(app, 'HUONG-DAN-NHANH.txt'));
 fs.writeFileSync(path.join(app, 'VERSION.txt'), `HOLO Fashion ${ver}\nMã nguồn: xem README và LICENSE (GPL-3.0-or-later)\n`);
 
+// Exe cần ký: launcher + trình gỡ cài đặt. Trình gỡ được tạo trước bằng một bộ cài phụ (/DINNER) chỉ ghi Uninstall.exe
+// rồi thoát, để ký được trước khi đưa vào bộ cài thật (runtime/node.exe đã có sẵn chữ ký của Node.js).
+fs.rmSync(toSign, { recursive: true, force: true });
+fs.mkdirSync(toSign, { recursive: true });
+fs.copyFileSync(path.join(app, 'FashionHoloAI.exe'), path.join(toSign, 'FashionHoloAI.exe'));
+if (makensis) {
+  console.log('> Tạo Uninstall.exe');
+  const stub = path.join(rel, 'uninst-stub.exe');
+  execFileSync(makensis, ['/DINNER', `/DVERSION=${ver}`, `/DSRCDIR=${app}`, `/DOUTFILE=${stub}`, `/DUNINSTOUT=${path.join(toSign, 'Uninstall.exe')}`, nsi], { stdio: 'inherit' });
+  execFileSync(stub, [], { stdio: 'inherit' });
+  fs.rmSync(stub, { force: true });
+  must(path.join(toSign, 'Uninstall.exe'), 'Bộ cài phụ không tạo được Uninstall.exe.');
+}
+if (stage === 'app') {
+  console.log(`Xong vòng 1: exe cần ký ở ${toSign}`);
+  process.exit(0);
+}
+}
+
+must(path.join(toSign, 'FashionHoloAI.exe'), 'Chạy với HOLO_STAGE=app trước.');
+// Đặt launcher (đã ký nếu CI vừa ký) vào thư mục ứng dụng
+fs.copyFileSync(path.join(toSign, 'FashionHoloAI.exe'), path.join(app, 'FashionHoloAI.exe'));
+
 console.log('> Bản portable');
 const portableDir = path.join(rel, 'portable', 'FashionHoloAI');
 cp(app, portableDir);
@@ -63,17 +105,9 @@ execFileSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '$
 fs.rmSync(path.join(rel, 'portable'), { recursive: true, force: true });
 
 console.log('> Bộ cài NSIS');
-const candidates = [process.env.MAKENSIS, 'C:/Program Files (x86)/NSIS/makensis.exe', 'C:/Program Files/NSIS/makensis.exe'].filter(Boolean);
-const makensis = candidates.find((c) => fs.existsSync(c)) ?? (() => {
-  try {
-    execSync('makensis -VERSION', { stdio: 'ignore' });
-    return 'makensis';
-  } catch {
-    return null;
-  }
-})();
 if (makensis) {
-  execFileSync(makensis, [`/DVERSION=${ver}`, `/DSRCDIR=${app}`, `/DOUTFILE=${path.join(rel, `FashionHoloAI-${ver}-Setup.exe`)}`, path.join(root, 'installer/FashionHoloAI.nsi')], { stdio: 'inherit' });
+  must(path.join(toSign, 'Uninstall.exe'), 'Chạy với HOLO_STAGE=app trước.');
+  execFileSync(makensis, [`/DVERSION=${ver}`, `/DSRCDIR=${app}`, `/DUNINSTEXE=${path.join(toSign, 'Uninstall.exe')}`, `/DOUTFILE=${path.join(rel, `FashionHoloAI-${ver}-Setup.exe`)}`, path.join(root, 'installer/FashionHoloAI.nsi')], { stdio: 'inherit' });
 } else {
   console.warn('! Không tìm thấy makensis (NSIS). Bỏ qua bộ cài .exe; bản portable vẫn dùng được. CI trên GitHub sẽ build bộ cài.');
 }
