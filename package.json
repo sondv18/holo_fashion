@@ -1,6 +1,6 @@
 {
   "name": "fashion-holoai",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "HOLO Fashion - quản lý thương hiệu thời trang nhỏ: mẫu, định mức, lô gia công, drop, đơn online; chạy trên 1 máy Windows hoặc VPS",
