@@ -55,6 +55,7 @@ VIAddVersionKey /LANG=${LANG_VIETNAMESE} "FileDescription" "Bo cai ${APPNAME}"
 Function .onInit
 !ifdef INNER
   WriteUninstaller "${UNINSTOUT}"
+  SetErrorLevel 0
   Quit
 !endif
   ; Nếu ứng dụng đang chạy thì yêu cầu thoát trước (dữ liệu nằm ngoài thư mục cài, không bị ghi đè)
