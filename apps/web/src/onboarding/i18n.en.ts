@@ -208,6 +208,42 @@ const en: Record<string, string> = {
     'Choose 80 mm or 58 mm paper. Turn on "Silent printing" to print straight to the default printer without a dialog.',
   'In lại hóa đơn đã bán': 'Reprint a past receipt',
   'Bấm vào một đơn để xem chi tiết và in lại. Ở màn bán tại quầy, F10 in lại đơn vừa bán.': 'Click a sale to see it and reprint. On the in-store sales screen, F10 reprints the last sale.',
+  // Tour: Mã hàng & giá, Khách hàng
+  'Khách hàng và công nợ': 'Customers and debts',
+  'Khách hàng': 'Customers',
+  'Tìm khách, xem sổ công nợ và lịch sử mua, thu nợ, thêm khách mới.':
+    'Find customers, view the debt ledger and purchase history, collect debts, add new customers.',
+  'Tìm khách': 'Find a customer',
+  'Gõ tên, số điện thoại hoặc mã khách (không cần dấu). Đánh dấu "Chỉ khách đang nợ" để xem ai còn nợ.':
+    'Type a name, phone number or customer code (accents optional). Tick "Only customers with debt" to see who still owes.',
+  'Thêm khách': 'Add customer',
+  'Danh sách khách': 'Customer list',
+  'Mỗi dòng có nhóm giá, hạn mức nợ và số đang nợ. Bấm một khách để xem chi tiết; hướng dẫn tự đi tiếp khi chi tiết mở ra.':
+    'Each row shows the price group, credit limit and current debt. Click a customer to see details; the guide moves on when they open.',
+  'Sổ công nợ và thu nợ': 'Debt ledger and collection',
+  'Số đang nợ, hạn mức, sổ công nợ từng lần phát sinh và lịch sử mua hàng. Khách trả nợ thì bấm "Thu nợ" và in phiếu thu.':
+    'Current debt, credit limit, every ledger entry and the purchase history. When the customer pays, click "Collect debt" and print the receipt.',
+  'Tên, số điện thoại, địa chỉ, nhóm giá (khách lẻ hoặc đại lý, shop sỉ); quản lý đặt được hạn mức nợ và nợ đầu kỳ.':
+    'Name, phone, address, price group (retail customer or reseller, wholesale shop); managers can set a credit limit and opening debt.',
+  'Mã hàng và giá': 'Item codes and prices',
+  'Mã hàng & giá': 'Item codes & prices',
+  'Mã kho từng màu – size sinh từ mẫu, giá bán, mã vạch; thêm hàng ngoài mẫu, nhập từ Excel.':
+    'Stock codes per colour – size generated from styles, prices, barcodes; add non-style items, import from Excel.',
+  'Mã hàng, danh mục, đơn vị': 'Item codes, categories, units',
+  'Mỗi màu – size của một mẫu là một mã hàng, tự sinh khi khai báo mẫu. Ở đây sửa giá bán, mã vạch, danh mục và đơn vị tính.':
+    'Each colour – size of a style is an item code, generated when the style is set up. Here you edit selling prices, barcodes, categories and units.',
+  'Tìm và lọc': 'Search and filter',
+  'Gõ tên (không dấu), mã hàng hoặc quét mã vạch; lọc theo danh mục, đang bán hoặc ngừng bán. Mã thuộc mẫu không xóa riêng được, chỉ chuyển sang ngừng bán.':
+    'Type a name (accents optional), item code or scan a barcode; filter by category, active or discontinued. Codes belonging to a style cannot be deleted on their own, only discontinued.',
+  'Nhập nhiều mã hàng từ Excel': 'Import many items from Excel',
+  'Tải file mẫu, điền danh sách hàng, xem trước rồi nhập một lần. Hợp với hàng nhập sẵn bán kèm như túi, phụ kiện.':
+    'Download the template, fill in your items, preview, then import in one go. Handy for ready-made add-ons such as bags and accessories.',
+  'Thêm hàng ngoài mẫu': 'Add a non-style item',
+  'Hàng không qua thiết kế, gia công (phụ kiện, túi, quà tặng) thì thêm thẳng ở đây. Hướng dẫn sẽ tự đi tiếp khi form hiện ra.':
+    'Items that do not go through design and production (accessories, bags, gifts) are added directly here. The guide moves on when the form appears.',
+  'Thông tin mã hàng': 'Item details',
+  'Nhập tên, đơn vị cơ bản và giá bán lẻ; có thể thêm đơn vị quy đổi, mỗi đơn vị một mã vạch, giá sỉ. Bấm Lưu khi xong.':
+    'Enter the name, base unit and retail price; you can add conversion units, a barcode per unit and a wholesale price. Click Save when done.',
   // Hành trình
   'Hướng dẫn đầy đủ': 'Complete walkthrough',
   'Đi lần lượt qua các màn chính, từ cài đặt, mẫu, may hàng tới bán online, giao hàng và xem báo cáo.':

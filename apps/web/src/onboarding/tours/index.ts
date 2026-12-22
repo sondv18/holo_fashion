@@ -437,7 +437,90 @@ const printing: TourDef = {
 };
 
 // Chưa có tour "Có gì mới": 0.1.0 là bản đầu tiên. Bản sau thêm một TourDef có whatsNewVersion (xem pos_local).
-export const TOURS: TourDef[] = [welcome, storeInfo, styles, materials, batches, inventory, drops, orders, sales, reports, printing];
+const products: TourDef = {
+  id: 'products',
+  title: 'Mã hàng và giá',
+  screen: 'Mã hàng & giá',
+  summary: 'Mã kho từng màu – size sinh từ mẫu, giá bán, mã vạch; thêm hàng ngoài mẫu, nhập từ Excel.',
+  routes: ['/products'],
+  perms: ['products.write'],
+  steps: [
+    {
+      target: 'products-tabs',
+      route: '/products',
+      title: 'Mã hàng, danh mục, đơn vị',
+      body: 'Mỗi màu – size của một mẫu là một mã hàng, tự sinh khi khai báo mẫu. Ở đây sửa giá bán, mã vạch, danh mục và đơn vị tính.',
+      side: 'bottom',
+    },
+    {
+      target: 'products-filter',
+      title: 'Tìm và lọc',
+      body: 'Gõ tên (không dấu), mã hàng hoặc quét mã vạch; lọc theo danh mục, đang bán hoặc ngừng bán. Mã thuộc mẫu không xóa riêng được, chỉ chuyển sang ngừng bán.',
+      side: 'bottom',
+    },
+    {
+      target: 'products-import',
+      title: 'Nhập nhiều mã hàng từ Excel',
+      body: 'Tải file mẫu, điền danh sách hàng, xem trước rồi nhập một lần. Hợp với hàng nhập sẵn bán kèm như túi, phụ kiện.',
+      side: 'bottom',
+    },
+    {
+      target: 'products-add',
+      title: 'Thêm hàng ngoài mẫu',
+      body: 'Hàng không qua thiết kế, gia công (phụ kiện, túi, quà tặng) thì thêm thẳng ở đây. Hướng dẫn sẽ tự đi tiếp khi form hiện ra.',
+      side: 'bottom',
+      advanceWhen: { appear: 'product-form' },
+    },
+    {
+      target: 'product-form',
+      optional: true,
+      title: 'Thông tin mã hàng',
+      body: 'Nhập tên, đơn vị cơ bản và giá bán lẻ; có thể thêm đơn vị quy đổi, mỗi đơn vị một mã vạch, giá sỉ. Bấm Lưu khi xong.',
+      side: 'top',
+    },
+  ],
+};
+
+const customers: TourDef = {
+  id: 'customers',
+  title: 'Khách hàng và công nợ',
+  screen: 'Khách hàng',
+  summary: 'Tìm khách, xem sổ công nợ và lịch sử mua, thu nợ, thêm khách mới.',
+  routes: ['/customers'],
+  perms: ['customers.read'],
+  steps: [
+    {
+      target: 'customers-filter',
+      route: '/customers',
+      title: 'Tìm khách',
+      body: 'Gõ tên, số điện thoại hoặc mã khách (không cần dấu). Đánh dấu "Chỉ khách đang nợ" để xem ai còn nợ.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-add',
+      optional: true,
+      title: 'Thêm khách',
+      body: 'Tên, số điện thoại, địa chỉ, nhóm giá (khách lẻ hoặc đại lý, shop sỉ); quản lý đặt được hạn mức nợ và nợ đầu kỳ.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-list',
+      title: 'Danh sách khách',
+      body: 'Mỗi dòng có nhóm giá, hạn mức nợ và số đang nợ. Bấm một khách để xem chi tiết; hướng dẫn tự đi tiếp khi chi tiết mở ra.',
+      side: 'top',
+      advanceWhen: { appear: 'customer-detail' },
+    },
+    {
+      target: 'customer-detail',
+      optional: true,
+      title: 'Sổ công nợ và thu nợ',
+      body: 'Số đang nợ, hạn mức, sổ công nợ từng lần phát sinh và lịch sử mua hàng. Khách trả nợ thì bấm "Thu nợ" và in phiếu thu.',
+      side: 'bottom',
+    },
+  ],
+};
+
+export const TOURS: TourDef[] = [welcome, storeInfo, styles, products, materials, batches, inventory, drops, orders, sales, customers, reports, printing];
 
 /**
  * Hành trình đầy đủ theo thứ tự nghiệp vụ thương hiệu tự sản xuất, bán online:
@@ -448,7 +531,7 @@ export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt, mẫu, may hàng tới bán online, giao hàng và xem báo cáo.',
-  tourIds: ['welcome', 'store-info', 'styles', 'materials', 'batches', 'inventory', 'drops', 'orders', 'sales', 'reports'],
+  tourIds: ['welcome', 'store-info', 'styles', 'products', 'materials', 'batches', 'inventory', 'drops', 'orders', 'sales', 'customers', 'reports'],
   autoStartRoles: ['admin'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];

@@ -110,7 +110,7 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
   const ids = (v: Viewer) => visibleTours(TOURS, v).map((t) => t.id);
 
   it('thu ngân chỉ thấy tour màn mình được dùng', () => {
-    expect(ids(viewer('cashier')).sort()).toEqual(['orders', 'sales', 'welcome'].sort());
+    expect(ids(viewer('cashier')).sort()).toEqual(['customers', 'orders', 'sales', 'welcome'].sort());
   });
   it('quản lý không thấy tour cần quyền cài đặt', () => {
     const m = ids(viewer('manager'));
@@ -138,6 +138,9 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
   it('nút ❓: tour của màn hiện tại, đã lọc quyền, không gồm What\'s New', () => {
     expect(toursForRoute(TOURS, '/pos', viewer('cashier')).map((t) => t.id)).toEqual(['sales']);
     expect(toursForRoute(TOURS, '/orders', viewer('cashier')).map((t) => t.id)).toEqual(['orders']);
+    expect(toursForRoute(TOURS, '/customers', viewer('cashier')).map((t) => t.id)).toEqual(['customers']);
+    expect(toursForRoute(TOURS, '/products', viewer('cashier'))).toEqual([]);
+    expect(toursForRoute(TOURS, '/products', viewer('manager')).map((t) => t.id)).toEqual(['products']);
     expect(toursForRoute(TOURS, '/styles', viewer('cashier'))).toEqual([]);
     expect(toursForRoute(TOURS, '/styles/abc', viewer('admin')).map((t) => t.id)).toEqual(['styles']);
     expect(toursForRoute(TOURS, '/inventory', viewer('manager')).map((t) => t.id)).toEqual(['inventory']);
@@ -160,9 +163,9 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
   const t = (id: string) => TOURS.find((x) => x.id === id)!;
 
   it('thứ tự nghiệp vụ; màn không có quyền bị bỏ qua', () => {
-    expect(ids(viewer('admin'))).toEqual(['welcome', 'store-info', 'styles', 'materials', 'batches', 'inventory', 'drops', 'orders', 'sales', 'reports']);
-    expect(ids(viewer('manager'))).toEqual(['welcome', 'styles', 'materials', 'batches', 'inventory', 'drops', 'orders', 'sales', 'reports']);
-    expect(ids(viewer('cashier'))).toEqual(['welcome', 'orders', 'sales']);
+    expect(ids(viewer('admin'))).toEqual(['welcome', 'store-info', 'styles', 'products', 'materials', 'batches', 'inventory', 'drops', 'orders', 'sales', 'customers', 'reports']);
+    expect(ids(viewer('manager'))).toEqual(['welcome', 'styles', 'products', 'materials', 'batches', 'inventory', 'drops', 'orders', 'sales', 'customers', 'reports']);
+    expect(ids(viewer('cashier'))).toEqual(['welcome', 'orders', 'sales', 'customers']);
     expect(journeySegments({ id: 'x', title: '', summary: '', tourIds: ['khong-co', 'sales'] }, TOURS, viewer('cashier')).map((x) => x.id)).toEqual(['sales']);
   });
 
@@ -179,11 +182,12 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     const segs = journeySegments(FULL_JOURNEY, TOURS, viewer('admin'));
     expect(segmentForRoute(segs, '/styles')).toBe(2);
     expect(segmentForRoute(segs, '/styles/abc')).toBe(2);
-    expect(segmentForRoute(segs, '/inventory')).toBe(5);
-    expect(segmentForRoute(segs, '/receipts')).toBe(5);
-    expect(segmentForRoute(segs, '/orders')).toBe(7);
+    expect(segmentForRoute(segs, '/products')).toBe(3);
+    expect(segmentForRoute(segs, '/inventory')).toBe(6);
+    expect(segmentForRoute(segs, '/receipts')).toBe(6);
+    expect(segmentForRoute(segs, '/orders')).toBe(8);
     expect(segmentForRoute(segs, '/')).toBe(0);
-    expect(segmentForRoute(segs, '/customers')).toBe(-1);
+    expect(segmentForRoute(segs, '/customers')).toBe(10);
     // đang ở /inventory: bỏ các bước của /receipts trong cùng màn
     const inv = t('inventory');
     const steps = stepsForDevice(inv, true);
@@ -202,8 +206,8 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     const sales = t('sales');
     const last = sales.steps.length - 1;
     expect(sales.steps[last]!.device).toBe('desktop');
-    expect(resumePosition(segs, r('sales', last), false, FULL_JOURNEY.id)).toEqual({ seg: 9, step: 0 });
-    expect(resumePosition(segs, r('sales', last), true, FULL_JOURNEY.id)).toEqual({ seg: 8, step: last });
+    expect(resumePosition(segs, r('sales', last), false, FULL_JOURNEY.id)).toEqual({ seg: 10, step: 0 });
+    expect(resumePosition(segs, r('sales', last), true, FULL_JOURNEY.id)).toEqual({ seg: 9, step: last });
     const cashier = journeySegments(FULL_JOURNEY, TOURS, viewer('cashier'));
     expect(resumePosition(cashier, r('styles', 1), true, FULL_JOURNEY.id)).toBeNull();
     expect(resumePosition(segs, r('styles', 1), true, 'khac')).toBeNull();
