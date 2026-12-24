@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 import { Plus } from 'lucide-react';
 import { api, errMsg } from '../../lib/api.ts';
 import { toast, useApp } from '../../lib/store.ts';
-import { t } from '../../lib/i18n.ts';
+import { t, viDates } from '../../lib/i18n.ts';
 import { dropStatusLabel } from '../../lib/fashion.ts';
 import { Badge, Button, Field, Input, Modal, PageHeader, Table } from '../../components/ui.tsx';
 
@@ -57,7 +57,7 @@ export default function Drops() {
               </div>
             ),
           },
-          { key: 'date', header: t('Ngày mở bán'), render: (r) => r.launchDate ?? '—' },
+          { key: 'date', header: t('Ngày mở bán'), render: (r) => viDates(r.launchDate ?? '—') },
           { key: 'styles', header: t('Mẫu'), align: 'right', render: (r) => r.styleCount },
           { key: 'qty', header: t('SL dự kiến'), align: 'right', render: (r) => r.plannedQty },
           { key: 'pre', header: t('Pre-order'), align: 'right', render: (r) => (r.preorderSlots ? `${r.preorderUsed}/${r.preorderSlots}` : '—') },

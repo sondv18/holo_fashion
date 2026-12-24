@@ -7,7 +7,7 @@ import { Plus } from 'lucide-react';
 import { BATCH_STATUSES } from '@fashion/shared';
 import { api, errMsg } from '../../lib/api.ts';
 import { toast, useApp } from '../../lib/store.ts';
-import { t } from '../../lib/i18n.ts';
+import { t, viDates } from '../../lib/i18n.ts';
 import { d, money } from '../../lib/format.ts';
 import { batchStatusLabel } from '../../lib/fashion.ts';
 import { Badge, Button, Field, Input, Modal, PageHeader, Select, Table, Textarea } from '../../components/ui.tsx';
@@ -189,7 +189,7 @@ export default function Batches() {
           },
           { key: 'f', header: t('Xưởng'), render: (r) => r.factoryName ?? '—' },
           { key: 'drop', header: t('Drop'), render: (r) => r.dropName ?? '—' },
-          { key: 'due', header: t('Hạn giao'), render: (r) => r.dueDate ?? '—' },
+          { key: 'due', header: t('Hạn giao'), render: (r) => viDates(r.dueDate ?? '—') },
           { key: 'q', header: t('SL đặt / đạt'), align: 'right', render: (r) => `${r.qtyPlanned} / ${r.qtyPassed ?? '—'}` },
           { key: 'stg', header: t('Công đoạn'), render: (r) => `${r.stagesDone}/${r.stagesTotal}` },
           ...(can('reports.view') ? [{ key: 'cost', header: t('Giá vốn / cái'), align: 'right' as const, render: (r: any) => <span className="tabular">{money(r.unitCostMinor)}</span> }] : []),
