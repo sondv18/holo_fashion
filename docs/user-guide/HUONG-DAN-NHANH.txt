@@ -9,6 +9,8 @@ HOLO Fashion - HƯỚNG DẪN NHANH
      được trên chính máy này; máy khác/điện thoại dùng bản cài máy chủ (VPS).
    - Lần đầu: nhập tên thương hiệu, tạo tài khoản chủ (mật khẩu + mã PIN).
      Có thể tích "Tạo thương hiệu mẫu" để xem thử đủ luồng (mã DEMO...).
+   - Quên mật khẩu chủ/quản trị: chuột phải biểu tượng khay > Đặt lại mật khẩu.
+     Dữ liệu giữ nguyên, không cần cài lại.
 
 2. MỖI NGÀY: MÀN "HÔM NAY"
    - Đơn mới: nút "Đơn mới" > chọn loại đơn (Pre-order / Thường / Tặng / Đổi
