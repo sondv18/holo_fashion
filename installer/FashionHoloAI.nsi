@@ -39,6 +39,7 @@ BrandingText "${APPNAME} ${VERSION} - GPL-3.0-or-later"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${SRCDIR}\LICENSE.txt"
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckInstDir
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -79,7 +80,22 @@ Function un.onInit
   !insertmacro WaitAppClosed
 FunctionEnd
 
+; Thư mục cài đặt và gỡ cài đặt sẽ xóa (runtime, server, web) phải là của ứng dụng: chưa có bản cài cũ mà đã có
+; thư mục trùng tên thì đó là dữ liệu của người dùng, không cài vào đây
+Function CheckInstDir
+  ${IfNot} ${FileExists} "$INSTDIR\FashionHoloAI.exe"
+    ${If} ${FileExists} "$INSTDIR\runtime\*.*"
+    ${OrIf} ${FileExists} "$INSTDIR\server\*.*"
+    ${OrIf} ${FileExists} "$INSTDIR\web\*.*"
+      MessageBox MB_OK|MB_ICONSTOP "Thư mục $INSTDIR đang có sẵn thư mục con trùng tên với HOLO Fashion (runtime, server, web).$\n$\nHãy chọn một thư mục khác để không ảnh hưởng dữ liệu của bạn." /SD IDOK
+      Abort
+    ${EndIf}
+  ${EndIf}
+FunctionEnd
+
 Section "Install"
+  ; Kiểm tra lại ở đây vì cài im lặng (/S) không qua trang chọn thư mục
+  Call CheckInstDir
   SetOutPath "$INSTDIR"
   ; Xóa bản cũ (chỉ thư mục chương trình; dữ liệu ở %LOCALAPPDATA%\FashionHoloAI\data được giữ nguyên)
   RMDir /r "$INSTDIR\web"
@@ -114,7 +130,21 @@ SectionEnd
 Section "Uninstall"
   Delete "$DESKTOP\${APPNAME}.lnk"
   RMDir /r "$SMPROGRAMS\${APPNAME}"
-  RMDir /r "$INSTDIR"
+  ; Chỉ xóa đúng những gì bộ cài đã tạo (khớp scripts/package.mjs): người dùng có thể đã chọn một thư mục đang có dữ liệu khác
+  Delete "$INSTDIR\FashionHoloAI.exe"
+  Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\MIEN-TRU-TRACH-NHIEM.md"
+  Delete "$INSTDIR\DIEU-KHOAN-BO-SUNG.md"
+  Delete "$INSTDIR\SECURITY.md"
+  Delete "$INSTDIR\THIRD_PARTY_LICENSES.txt"
+  Delete "$INSTDIR\HUONG-DAN-NHANH.txt"
+  Delete "$INSTDIR\VERSION.txt"
+  RMDir /r "$INSTDIR\runtime"
+  RMDir /r "$INSTDIR\server"
+  RMDir /r "$INSTDIR\web"
+  Delete "$INSTDIR\Uninstall.exe"
+  ; Không dùng /r: chỉ xóa khi thư mục đã trống
+  RMDir "$INSTDIR"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\FashionHoloAI"
   MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Xóa luôn DỮ LIỆU (mẫu, kho, đơn hàng…) và các bản sao lưu trong $LOCALAPPDATA\FashionHoloAI ?$\n$\nChọn Không để giữ lại (khuyến nghị nếu bạn sẽ cài lại)." IDNO keep
