@@ -40,6 +40,7 @@ import { useApp } from '../lib/store.ts';
 import { dt, roleLabel } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { cx } from './ui.tsx';
+import { UpdateNotice } from './UpdateNotice.tsx';
 import { LangSwitch } from './LangSwitch.tsx';
 
 /** Trang hỗ trợ HOLO, mở ở tab hoặc cửa sổ mới. */
@@ -376,6 +377,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </header>
         )}
         <main className={cx('min-h-0 flex-1 overflow-y-auto', !pos && 'p-3 lg:p-6')}>
+          {!pos && <UpdateNotice />}
           {children}
           {!pos && <AppVersion />}
         </main>
