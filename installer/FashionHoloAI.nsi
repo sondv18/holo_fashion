@@ -1,6 +1,6 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Fashion - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.7 /DSRCDIR=..\release\FashionHoloAI /DOUTFILE=..\release\FashionHoloAI-0.1.7-Setup.exe FashionHoloAI.nsi
+; Build: makensis /DVERSION=0.1.8 /DSRCDIR=..\release\FashionHoloAI /DOUTFILE=..\release\FashionHoloAI-0.1.8-Setup.exe FashionHoloAI.nsi
 ; Trình gỡ cài đặt được ký riêng: build trước với /DINNER /DUNINSTOUT=<đường dẫn> rồi chạy file đó để ghi Uninstall.exe;
 ; bản thật nhận /DUNINSTEXE=<Uninstall.exe đã ký> và chép nguyên file thay vì tự sinh trình gỡ chưa ký.
 Unicode true
@@ -67,6 +67,11 @@ VIAddVersionKey /LANG=${LANG_VIETNAMESE} "FileDescription" "Bo cai ${APPNAME}"
 !macroend
 
 Function .onInit
+!ifdef INNER
+  WriteUninstaller "${UNINSTOUT}"
+  SetErrorLevel 0
+  Quit
+!endif
   !insertmacro WaitAppClosed
 FunctionEnd
 
